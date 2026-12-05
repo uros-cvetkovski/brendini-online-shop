@@ -1,0 +1,25 @@
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Python / Azure Functions
+.venv/
+__pycache__/
+*.pyc
+.python_packages/
+local.settings.json
+
+# Node / Vite
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+
+# Local data (Azurite, DB volumes)
+.azurite/
+__azurite_db_*.json
+__blobstorage__/
+__queuestorage__/
