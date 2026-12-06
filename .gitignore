@@ -23,3 +23,6 @@ dist/
 __azurite_db_*.json
 __blobstorage__/
 __queuestorage__/
+
+# Original product photos (web copies live in frontend/public/images/products)
+slike proizvoda/

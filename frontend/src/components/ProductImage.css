@@ -1,0 +1,19 @@
+/* Fills its (positioned/sized) parent. Photos are 3:4 like the product tiles. */
+.product-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: var(--tile);
+}
+
+.product-image--art {
+  display: grid;
+  place-items: center;
+}
+
+.product-image--art svg {
+  width: 68%;
+  max-height: 84%;
+}

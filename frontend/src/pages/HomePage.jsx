@@ -1,28 +1,36 @@
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { SHOP } from '../config/brand.js'
-import { CATEGORIES, COLORS, PRODUCTS } from '../data/mockData.js'
-import GarmentIllustration from '../components/GarmentIllustration.jsx'
+import { CATEGORIES, COLORS, PRODUCTS, productImage } from '../data/mockData.js'
+import ProductImage from '../components/ProductImage.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { ArrowIcon } from '../components/Icons.jsx'
 import './HomePage.css'
 
-// Neutral tone used for each category tile on the home page.
-const CATEGORY_TONES = {
-  't-shirts': COLORS.white.hex,
-  polo: COLORS.navy.hex,
-  shirts: COLORS.lightblue.hex,
-  turtlenecks: COLORS.black.hex,
-  'quarter-zips': COLORS.camel.hex,
-  sweaters: COLORS.grey.hex,
-  trousers: COLORS.beige.hex,
-  jeans: COLORS.indigo.hex,
-  belts: COLORS.chocolate.hex,
+// Which product photo represents each category on the home page
+// (categories without photos fall back to an illustration in this colour).
+const CATEGORY_COVERS = {
+  't-shirts': ['essential-cotton-tee', 'navy'],
+  polo: ['pique-polo', 'burgundy'],
+  shirts: ['oxford-shirt', 'white'],
+  turtlenecks: ['cotton-turtleneck', 'black'],
+  'quarter-zips': ['merino-quarter-zip', 'grey'],
+  sweaters: ['cotton-crewneck', 'beige'],
+  hoodies: ['cotton-hoodie', 'olive'],
+  trousers: ['chino-trousers', 'stone'],
+  jeans: ['slim-jeans', 'indigo'],
+  belts: ['leather-belt', 'chocolate'],
+}
+
+const HERO = {
+  main: { to: '/product/merino-quarter-zip?color=burgundy', src: productImage('merino-quarter-zip', 'burgundy') },
+  a: { to: '/product/oxford-shirt?color=navy', src: productImage('oxford-shirt', 'navy') },
+  b: { to: '/product/chino-trousers?color=stone', src: productImage('chino-trousers', 'stone') },
 }
 
 const EDITORIAL = [
-  { to: '/shop/sweaters', garment: 'sweater', color: COLORS.burgundy.hex, tone: 'var(--tile-dark)' },
-  { to: '/shop/trousers', garment: 'trousers', color: COLORS.charcoal.hex, tone: 'var(--tile)' },
+  { to: '/shop/sweaters', src: productImage('cotton-crewneck', 'green') },
+  { to: '/shop/trousers', src: productImage('chino-trousers', 'black') },
 ]
 
 export default function HomePage() {
@@ -49,15 +57,11 @@ export default function HomePage() {
           </div>
 
           <div className="hero__visual" aria-hidden="true">
-            <Link to="/shop/turtlenecks" className="hero__tile hero__tile--main" tabIndex={-1}>
-              <GarmentIllustration garment="turtleneck" color={COLORS.camel.hex} />
-            </Link>
-            <Link to="/shop/shirts" className="hero__tile hero__tile--a" tabIndex={-1}>
-              <GarmentIllustration garment="shirt" color={COLORS.lightblue.hex} />
-            </Link>
-            <Link to="/shop/trousers" className="hero__tile hero__tile--b" tabIndex={-1}>
-              <GarmentIllustration garment="trousers" color={COLORS.navy.hex} />
-            </Link>
+            {['main', 'a', 'b'].map((slot) => (
+              <Link key={slot} to={HERO[slot].to} className={`hero__tile hero__tile--${slot}`} tabIndex={-1}>
+                <ProductImage src={HERO[slot].src} eager />
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -72,16 +76,23 @@ export default function HomePage() {
             <Link to="/shop" className="link-underline">{t('home.viewAll')}</Link>
           </div>
           <ul className="category-strip">
-            {CATEGORIES.map((category) => (
+            {CATEGORIES.map((category) => {
+              const [slug, colorKey] = CATEGORY_COVERS[category.slug] ?? []
+              return (
               <li key={category.slug}>
                 <Link to={`/shop/${category.slug}`} className="category-tile">
                   <span className="category-tile__art">
-                    <GarmentIllustration garment={category.garment} color={CATEGORY_TONES[category.slug]} />
+                    <ProductImage
+                      src={productImage(slug, colorKey)}
+                      garment={category.garment}
+                      color={COLORS[colorKey]?.hex}
+                    />
                   </span>
                   <span className="category-tile__name">{pick(category, 'name')}</span>
                 </Link>
               </li>
-            ))}
+              )
+            })}
           </ul>
         </div>
       </section>
@@ -89,9 +100,9 @@ export default function HomePage() {
       <section className="editorial">
         <div className="container editorial__grid">
           {EDITORIAL.map((item, index) => (
-            <Link key={item.to} to={item.to} className="editorial-card" style={{ background: item.tone }}>
+            <Link key={item.to} to={item.to} className="editorial-card">
               <div className="editorial-card__art">
-                <GarmentIllustration garment={item.garment} color={item.color} />
+                <ProductImage src={item.src} />
               </div>
               <div className="editorial-card__copy">
                 <p className="eyebrow">{editorial[index].eyebrow}</p>

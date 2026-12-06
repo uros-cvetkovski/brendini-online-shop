@@ -33,13 +33,13 @@ const sr = {
     featuredTitle: 'Izdvajamo',
     viewAll: 'Pogledaj sve',
     editorial: [
-      { eyebrow: 'Pletiva', title: 'Merino i kašmir za hladne dane', cta: 'Pogledaj džempere' },
+      { eyebrow: 'Džemperi', title: 'Mekani pamuk za hladnije dane', cta: 'Pogledaj džempere' },
       { eyebrow: 'Krojeno', title: 'Pantalone koje idu uz sve', cta: 'Pogledaj pantalone' },
     ],
     paletteEyebrow: 'Paleta',
     paletteTitle: 'Jedan kroj, više boja',
     paletteText:
-      'Svaki model postoji u nekoliko pažljivo biranih tonova — od teget i kamel do ekrua i bordo. Prirodni materijali, mirne boje, lako kombinovanje.',
+      'Svaki model postoji u nekoliko pažljivo biranih tonova — od teget i bordo do maslinaste i kamen bež. Prirodni materijali, mirne boje, lako kombinovanje.',
     paletteCta: 'Istraži boje',
     values: [
       { title: 'Prirodni materijali', text: 'Pamuk, merino vuna i koža.' },

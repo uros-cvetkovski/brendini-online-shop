@@ -1,6 +1,9 @@
 // Temporary mock data (Phase 1–2). Shape follows the planned database model
-// (categories, products, product_colors, product_variants) so the API in Phase 3
-// can return the same structure.
+// (categories, products, product_colors, product_images, product_variants) so the API
+// in Phase 3 can return the same structure.
+//
+// Product photos live in public/images/products/{slug}-{colorKey}.webp.
+// In Phase 5 they move to Azure Blob Storage and are uploaded through the admin panel.
 
 export const CATEGORIES = [
   { id: 1, slug: 't-shirts', group: 'tops', garment: 'tshirt', name_sr: 'Majice', name_en: 'T-Shirts' },
@@ -9,6 +12,7 @@ export const CATEGORIES = [
   { id: 4, slug: 'turtlenecks', group: 'tops', garment: 'turtleneck', name_sr: 'Rolke', name_en: 'Turtlenecks' },
   { id: 5, slug: 'quarter-zips', group: 'tops', garment: 'quarterzip', name_sr: 'Quarter-zip', name_en: 'Quarter-Zips' },
   { id: 6, slug: 'sweaters', group: 'tops', garment: 'sweater', name_sr: 'Džemperi', name_en: 'Sweaters' },
+  { id: 10, slug: 'hoodies', group: 'tops', garment: 'sweater', name_sr: 'Duksevi', name_en: 'Hoodies' },
   { id: 7, slug: 'trousers', group: 'bottoms', garment: 'trousers', name_sr: 'Pantalone', name_en: 'Trousers' },
   { id: 8, slug: 'jeans', group: 'bottoms', garment: 'jeans', name_sr: 'Farmerke', name_en: 'Jeans' },
   { id: 9, slug: 'belts', group: 'accessories', garment: 'belt', name_sr: 'Kaiševi', name_en: 'Belts' },
@@ -18,17 +22,18 @@ export const CATEGORY_GROUPS = ['tops', 'bottoms', 'accessories']
 
 export const COLORS = {
   white: { name_sr: 'Bela', name_en: 'White', hex: '#f4f2ee' },
-  ecru: { name_sr: 'Ekru', name_en: 'Ecru', hex: '#e8dfcc' },
-  beige: { name_sr: 'Bež', name_en: 'Beige', hex: '#d3c4ab' },
-  camel: { name_sr: 'Kamel', name_en: 'Camel', hex: '#b08655' },
-  chocolate: { name_sr: 'Čokoladna', name_en: 'Chocolate', hex: '#4a3326' },
+  stone: { name_sr: 'Kamen', name_en: 'Stone', hex: '#d6d1c4' },
+  beige: { name_sr: 'Bež', name_en: 'Beige', hex: '#cdb898' },
+  chocolate: { name_sr: 'Čokoladna', name_en: 'Chocolate', hex: '#4a2f24' },
+  red: { name_sr: 'Crvena', name_en: 'Red', hex: '#9b2433' },
   burgundy: { name_sr: 'Bordo', name_en: 'Burgundy', hex: '#5e1f2b' },
   olive: { name_sr: 'Maslinasta', name_en: 'Olive', hex: '#5b5e3f' },
-  lightblue: { name_sr: 'Svetloplava', name_en: 'Light Blue', hex: '#b9cbe0' },
-  washed: { name_sr: 'Isprana plava', name_en: 'Washed Blue', hex: '#6d84a6' },
+  green: { name_sr: 'Tamnozelena', name_en: 'Forest Green', hex: '#2e4a3c' },
   indigo: { name_sr: 'Indigo', name_en: 'Indigo', hex: '#2c3a5a' },
+  washed: { name_sr: 'Isprana plava', name_en: 'Washed Blue', hex: '#8aa5bf' },
+  washedblack: { name_sr: 'Isprana crna', name_en: 'Washed Black', hex: '#3d3d40' },
   navy: { name_sr: 'Teget', name_en: 'Navy', hex: '#1f2a44' },
-  grey: { name_sr: 'Sivi melanž', name_en: 'Grey Melange', hex: '#9b9a97' },
+  grey: { name_sr: 'Siva', name_en: 'Grey', hex: '#8f8e8b' },
   charcoal: { name_sr: 'Antracit', name_en: 'Charcoal', hex: '#3b3b3d' },
   black: { name_sr: 'Crna', name_en: 'Black', hex: '#1c1c1c' },
 }
@@ -47,7 +52,9 @@ function buildVariants(productId, colorIndex, sizes) {
   }))
 }
 
-function product({ id, slug, category, sizes, colors, ...rest }) {
+// colors: list of colour keys; withPhotos: false for products that have no photos yet
+// (they fall back to the SVG illustration).
+function product({ id, slug, category, sizes, colors, withPhotos = true, ...rest }) {
   return {
     id,
     slug,
@@ -57,6 +64,7 @@ function product({ id, slug, category, sizes, colors, ...rest }) {
       id: `${id}-${key}`,
       key,
       ...COLORS[key],
+      images: withPhotos ? [`/images/products/${slug}-${key}.webp`] : [],
       variants: buildVariants(id, index, SIZES[sizes]),
     })),
   }
@@ -69,135 +77,79 @@ export const PRODUCTS = [
     description_sr: 'Majica od češljanog pamuka, srednje debljine, ravnog kroja sa okruglim izrezom.',
     description_en: 'Combed cotton T-shirt, mid-weight, regular fit with a crew neck.',
     price_rsd: 3490, featured: true, isNew: false,
-    colors: ['white', 'black', 'navy', 'grey', 'olive'],
+    colors: ['white', 'black', 'navy', 'olive'],
   }),
   product({
-    id: 2, slug: 'heavyweight-tee', category: 't-shirts', sizes: 'tops',
-    name_sr: 'Majica od teškog pamuka', name_en: 'Heavyweight T-Shirt',
-    description_sr: 'Gust pamučni džersej koji drži formu, malo širi kroj.',
-    description_en: 'Dense cotton jersey that holds its shape, relaxed fit.',
-    price_rsd: 3990, featured: false, isNew: true,
-    colors: ['ecru', 'chocolate', 'black'],
-  }),
-  product({
-    id: 3, slug: 'pique-polo', category: 'polo', sizes: 'tops',
+    id: 2, slug: 'pique-polo', category: 'polo', sizes: 'tops',
     name_sr: 'Piqué polo majica', name_en: 'Piqué Polo Shirt',
     description_sr: 'Klasična polo majica od pamučnog piqué materijala sa dva dugmeta.',
     description_en: 'Classic cotton piqué polo with a two-button placket.',
     price_rsd: 5490, featured: true, isNew: false,
-    colors: ['navy', 'white', 'burgundy', 'beige'],
+    colors: ['navy', 'white', 'burgundy', 'black'],
   }),
   product({
-    id: 4, slug: 'knitted-polo', category: 'polo', sizes: 'tops',
-    name_sr: 'Pletena polo majica', name_en: 'Knitted Polo',
-    description_sr: 'Fino pletena polo majica od pamuka i svile, mekana i lagana.',
-    description_en: 'Fine-knit cotton and silk polo, soft and lightweight.',
-    price_rsd: 8990, featured: false, isNew: true,
-    colors: ['camel', 'ecru', 'navy'],
-  }),
-  product({
-    id: 5, slug: 'oxford-shirt', category: 'shirts', sizes: 'tops',
+    id: 3, slug: 'oxford-shirt', category: 'shirts', sizes: 'tops',
     name_sr: 'Oksford košulja', name_en: 'Oxford Shirt',
     description_sr: 'Košulja od oksford pamuka sa button-down kragnom.',
     description_en: 'Cotton Oxford shirt with a button-down collar.',
     price_rsd: 6990, featured: true, isNew: false,
-    colors: ['lightblue', 'white'],
+    colors: ['white', 'navy', 'black', 'red'],
   }),
   product({
-    id: 6, slug: 'poplin-shirt', category: 'shirts', sizes: 'tops',
-    name_sr: 'Poplin košulja', name_en: 'Poplin Shirt',
-    description_sr: 'Glatka poplin košulja sa klasičnom kragnom, za posao i svečane prilike.',
-    description_en: 'Crisp poplin shirt with a classic collar, for work and occasions.',
-    price_rsd: 6490, featured: false, isNew: false,
-    colors: ['white', 'lightblue', 'black'],
-  }),
-  product({
-    id: 7, slug: 'chino-trousers', category: 'trousers', sizes: 'bottoms',
+    id: 4, slug: 'chino-trousers', category: 'trousers', sizes: 'bottoms',
     name_sr: 'Čino pantalone', name_en: 'Chino Trousers',
     description_sr: 'Pamučne čino pantalone sa malo elastina, suženog kroja.',
     description_en: 'Cotton chinos with a touch of stretch, tapered fit.',
     price_rsd: 7990, featured: true, isNew: false,
-    colors: ['beige', 'navy', 'olive'],
+    colors: ['stone', 'black', 'grey'],
   }),
   product({
-    id: 8, slug: 'wool-trousers', category: 'trousers', sizes: 'bottoms',
-    name_sr: 'Vunene pantalone', name_en: 'Wool Trousers',
-    description_sr: 'Pantalone od vunenog flanela sa peglom, ravnog kroja.',
-    description_en: 'Wool flannel trousers with a pressed crease, straight fit.',
-    price_rsd: 12990, featured: false, isNew: false,
-    colors: ['charcoal', 'camel', 'grey'],
-  }),
-  product({
-    id: 9, slug: 'slim-jeans', category: 'jeans', sizes: 'bottoms',
+    id: 5, slug: 'slim-jeans', category: 'jeans', sizes: 'bottoms',
     name_sr: 'Slim farmerke', name_en: 'Slim Jeans',
-    description_sr: 'Farmerke od japanskog denima, uskog kroja.',
-    description_en: 'Japanese denim jeans with a slim fit.',
-    price_rsd: 8990, featured: false, isNew: false,
-    colors: ['indigo', 'black'],
-  }),
-  product({
-    id: 10, slug: 'straight-jeans', category: 'jeans', sizes: 'bottoms',
-    name_sr: 'Straight farmerke', name_en: 'Straight Jeans',
-    description_sr: 'Klasične farmerke ravnog kroja od čvrstog denima.',
-    description_en: 'Classic straight-leg jeans in rigid denim.',
+    description_sr: 'Farmerke sa pet džepova od kvalitetnog denima, uskog kroja.',
+    description_en: 'Five-pocket jeans in quality denim with a slim fit.',
     price_rsd: 8990, featured: false, isNew: true,
-    colors: ['washed', 'indigo', 'ecru'],
+    colors: ['indigo', 'washed', 'washedblack'],
   }),
   product({
-    id: 11, slug: 'merino-turtleneck', category: 'turtlenecks', sizes: 'tops',
-    name_sr: 'Rolka od merino vune', name_en: 'Merino Turtleneck',
-    description_sr: 'Fino pletena rolka od ekstra fine merino vune.',
-    description_en: 'Fine-gauge turtleneck in extra-fine merino wool.',
-    price_rsd: 9990, featured: true, isNew: true,
-    colors: ['black', 'camel', 'ecru', 'navy'],
+    id: 6, slug: 'cotton-turtleneck', category: 'turtlenecks', sizes: 'tops',
+    name_sr: 'Pamučna rolka', name_en: 'Cotton Turtleneck',
+    description_sr: 'Rolka od gustog, mekanog pamuka, malo opuštenijeg kroja.',
+    description_en: 'Turtleneck in dense, soft cotton with a relaxed fit.',
+    price_rsd: 6490, featured: true, isNew: true,
+    colors: ['black', 'grey', 'white'],
   }),
   product({
-    id: 12, slug: 'merino-quarter-zip', category: 'quarter-zips', sizes: 'tops',
+    id: 7, slug: 'merino-quarter-zip', category: 'quarter-zips', sizes: 'tops',
     name_sr: 'Merino quarter-zip', name_en: 'Merino Quarter-Zip',
-    description_sr: 'Džemper sa kraćim rajsferšlusom od merino vune.',
-    description_en: 'Merino wool sweater with a quarter-length zip.',
+    description_sr: 'Rebrasto pleteni džemper od merino vune sa kraćim rajsferšlusom.',
+    description_en: 'Rib-knit merino wool sweater with a quarter-length zip.',
     price_rsd: 10990, featured: true, isNew: true,
-    colors: ['navy', 'grey', 'chocolate', 'camel'],
+    colors: ['navy', 'grey', 'black', 'burgundy'],
   }),
   product({
-    id: 13, slug: 'cotton-quarter-zip', category: 'quarter-zips', sizes: 'tops',
-    name_sr: 'Pamučni quarter-zip', name_en: 'Cotton Quarter-Zip',
-    description_sr: 'Pleteni pamučni quarter-zip za svaki dan.',
-    description_en: 'Knitted cotton quarter-zip for every day.',
-    price_rsd: 7990, featured: false, isNew: false,
-    colors: ['olive', 'ecru', 'navy'],
+    id: 8, slug: 'cotton-crewneck', category: 'sweaters', sizes: 'tops',
+    name_sr: 'Pamučni džemper', name_en: 'Cotton Crewneck',
+    description_sr: 'Džemper od mekanog pamuka sa okruglim izrezom i rebrastim završecima.',
+    description_en: 'Soft cotton crewneck sweater with ribbed trims.',
+    price_rsd: 7490, featured: true, isNew: false,
+    colors: ['beige', 'green', 'charcoal', 'black'],
   }),
   product({
-    id: 14, slug: 'cashmere-blend-crewneck', category: 'sweaters', sizes: 'tops',
-    name_sr: 'Džemper od kašmira', name_en: 'Cashmere-Blend Crewneck',
-    description_sr: 'Džemper sa okruglim izrezom od mešavine vune i kašmira.',
-    description_en: 'Crewneck sweater in a wool and cashmere blend.',
-    price_rsd: 14990, featured: true, isNew: false,
-    colors: ['grey', 'beige', 'burgundy', 'navy'],
+    id: 9, slug: 'cotton-hoodie', category: 'hoodies', sizes: 'tops',
+    name_sr: 'Duks sa kapuljačom', name_en: 'Cotton Hoodie',
+    description_sr: 'Duks od teškog pamuka sa kapuljačom i kengur džepom.',
+    description_en: 'Heavyweight cotton hoodie with a kangaroo pocket.',
+    price_rsd: 7990, featured: true, isNew: true,
+    colors: ['grey', 'navy', 'olive', 'black'],
   }),
   product({
-    id: 15, slug: 'cable-knit-sweater', category: 'sweaters', sizes: 'tops',
-    name_sr: 'Pleteni džemper', name_en: 'Cable-Knit Sweater',
-    description_sr: 'Topli džemper sa pletenicama od jagnjeće vune.',
-    description_en: 'Warm cable-knit sweater in lambswool.',
-    price_rsd: 11990, featured: false, isNew: false,
-    colors: ['ecru', 'olive'],
-  }),
-  product({
-    id: 16, slug: 'leather-belt', category: 'belts', sizes: 'belts',
+    id: 10, slug: 'leather-belt', category: 'belts', sizes: 'belts',
     name_sr: 'Kožni kaiš', name_en: 'Leather Belt',
-    description_sr: 'Kaiš od prirodne kože sa mat metalnom kopčom, širina 3,5 cm.',
-    description_en: 'Full-grain leather belt with a matte metal buckle, 3.5 cm wide.',
-    price_rsd: 4990, featured: true, isNew: false,
-    colors: ['black', 'chocolate'],
-  }),
-  product({
-    id: 17, slug: 'suede-belt', category: 'belts', sizes: 'belts',
-    name_sr: 'Kaiš od brušene kože', name_en: 'Suede Belt',
-    description_sr: 'Kaiš od brušene kože, mekan na dodir, širina 3 cm.',
-    description_en: 'Soft suede belt, 3 cm wide.',
-    price_rsd: 5490, featured: false, isNew: true,
-    colors: ['camel', 'chocolate'],
+    description_sr: 'Kaiš od prirodne kože sa mesinganom kopčom, širina 3,5 cm.',
+    description_en: 'Full-grain leather belt with a brass buckle, 3.5 cm wide.',
+    price_rsd: 4990, featured: false, isNew: false,
+    colors: ['chocolate', 'black'],
   }),
 ]
 
@@ -211,4 +163,9 @@ export function getProduct(slug) {
 
 export function garmentFor(product) {
   return getCategory(product.categorySlug)?.garment ?? 'tshirt'
+}
+
+// Image for a given product slug + colour key (used for home page visuals).
+export function productImage(slug, colorKey) {
+  return getProduct(slug)?.colors.find((c) => c.key === colorKey)?.images[0] ?? null
 }

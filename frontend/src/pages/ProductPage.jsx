@@ -2,7 +2,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { garmentFor, getCategory, getProduct } from '../data/mockData.js'
 import { formatPrice } from '../utils/format.js'
-import GarmentIllustration from '../components/GarmentIllustration.jsx'
+import ProductImage from '../components/ProductImage.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
 import './ProductPage.css'
 
@@ -25,11 +25,12 @@ export default function ProductPage() {
     <div className="pdp">
       <div className="container pdp__inner">
         <div className="pdp__media">
-          <GarmentIllustration
-            className="pdp__art"
+          <ProductImage
+            src={color.images[0]}
             garment={garmentFor(product)}
             color={color.hex}
-            title={`${name} — ${pick(color, 'name')}`}
+            alt={`${name} — ${pick(color, 'name')}`}
+            eager
           />
         </div>
 

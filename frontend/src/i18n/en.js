@@ -33,13 +33,13 @@ const en = {
     featuredTitle: 'Featured',
     viewAll: 'View all',
     editorial: [
-      { eyebrow: 'Knitwear', title: 'Merino and cashmere for colder days', cta: 'Shop sweaters' },
+      { eyebrow: 'Sweaters', title: 'Soft cotton for colder days', cta: 'Shop sweaters' },
       { eyebrow: 'Tailored', title: 'Trousers that go with everything', cta: 'Shop trousers' },
     ],
     paletteEyebrow: 'Palette',
     paletteTitle: 'One cut, many colours',
     paletteText:
-      'Every piece comes in a few carefully chosen tones — from navy and camel to ecru and burgundy. Natural fabrics, calm colours, effortless pairing.',
+      'Every piece comes in a few carefully chosen tones — from navy and burgundy to olive and stone. Natural fabrics, calm colours, effortless pairing.',
     paletteCta: 'Explore colours',
     values: [
       { title: 'Natural fabrics', text: 'Cotton, merino wool and leather.' },

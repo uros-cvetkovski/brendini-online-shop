@@ -1,8 +1,8 @@
 :root {
   --bg: #f7f5f1;
   --surface: #ffffff;
-  --tile: #ece8e1;
-  --tile-dark: #e2ddd4;
+  --tile: #dcd9d3; /* matches the product photo background */
+  --tile-dark: #d2cec6;
   --ink: #161616;
   --ink-soft: #3a3835;
   --muted: #77716a;

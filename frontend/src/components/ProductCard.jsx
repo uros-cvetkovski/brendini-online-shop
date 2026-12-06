@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { garmentFor } from '../data/mockData.js'
 import { formatPrice } from '../utils/format.js'
-import GarmentIllustration from './GarmentIllustration.jsx'
+import ProductImage from './ProductImage.jsx'
 import './ProductCard.css'
 
 const MAX_SWATCHES = 5
@@ -19,11 +19,12 @@ export default function ProductCard({ product }) {
     <article className="product-card">
       <Link to={`/product/${product.slug}?color=${active.key}`} className="product-card__media">
         {product.isNew && <span className="product-card__badge">{t('product.new')}</span>}
-        <GarmentIllustration
+        <ProductImage
           className="product-card__art"
+          src={active.images[0]}
           garment={garmentFor(product)}
           color={active.hex}
-          title={`${name} — ${pick(active, 'name')}`}
+          alt={`${name} — ${pick(active, 'name')}`}
         />
       </Link>
 

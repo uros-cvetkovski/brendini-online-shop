@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { BRAND, SHOP } from '../../config/brand.js'
-import { CATEGORIES, CATEGORY_GROUPS } from '../../data/mockData.js'
+import { CATEGORIES, CATEGORY_GROUPS, productImage } from '../../data/mockData.js'
 import { formatPrice } from '../../utils/format.js'
-import GarmentIllustration from '../GarmentIllustration.jsx'
+import ProductImage from '../ProductImage.jsx'
 import LanguageToggle from './LanguageToggle.jsx'
 import { ArrowIcon, BagIcon, CloseIcon, MenuIcon } from '../Icons.jsx'
 import './Header.css'
@@ -131,7 +131,7 @@ export default function Header() {
             </div>
             <Link to="/shop/quarter-zips" className="mega-promo" onClick={closeAll}>
               <div className="mega-promo__art">
-                <GarmentIllustration garment="quarterzip" color="#b08655" />
+                <ProductImage src={productImage('merino-quarter-zip', 'grey')} />
               </div>
               <div>
                 <p className="eyebrow">{t('megaMenu.promoEyebrow')}</p>

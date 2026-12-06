@@ -214,11 +214,9 @@
 }
 
 .mega-promo__art {
-  display: grid;
-  place-items: center;
   aspect-ratio: 3 / 4;
   background: var(--tile);
-  padding: 14px;
+  overflow: hidden;
 }
 
 .mega-promo__title {

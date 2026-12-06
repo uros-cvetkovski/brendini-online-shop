@@ -10,14 +10,12 @@
 }
 
 .pdp__media {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
+  max-height: calc(100vh - var(--header-h) - 80px);
+  margin: 0 auto;
+  width: 100%;
   background: var(--tile);
-}
-
-.pdp__art {
-  width: 62%;
+  overflow: hidden;
 }
 
 .pdp__info {
