@@ -9,3 +9,13 @@ sweaters, belts) with an admin panel. Project for the course *Distributed Comput
 - Database: Azure SQL
 - Images: Azure Blob Storage
 - Admin login: Auth0
+
+## Running (locally)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The site runs at http://localhost:5173

@@ -1,0 +1,71 @@
+.shop {
+  padding: 36px 0 clamp(64px, 8vw, 112px);
+}
+
+.breadcrumbs {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.breadcrumbs a:hover {
+  color: var(--ink);
+}
+
+.shop__head {
+  margin-bottom: 28px;
+}
+
+.shop__title {
+  font-size: clamp(40px, 5.5vw, 72px);
+  margin: 18px 0 6px;
+}
+
+.shop__count {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.shop__chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 18px;
+}
+
+.chip {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 8px 16px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.chip:hover {
+  border-color: var(--ink);
+}
+
+.chip.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.shop__note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 36px;
+}
+
+.shop__empty {
+  padding: 80px 0;
+  text-align: center;
+  color: var(--muted);
+}

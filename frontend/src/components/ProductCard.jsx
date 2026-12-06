@@ -1,0 +1,61 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useI18n } from '../i18n/I18nContext.jsx'
+import { garmentFor } from '../data/mockData.js'
+import { formatPrice } from '../utils/format.js'
+import GarmentIllustration from './GarmentIllustration.jsx'
+import './ProductCard.css'
+
+const MAX_SWATCHES = 5
+
+export default function ProductCard({ product }) {
+  const { t, pick } = useI18n()
+  const [activeIndex, setActiveIndex] = useState(0)
+  const active = product.colors[activeIndex]
+  const name = pick(product, 'name')
+  const extra = product.colors.length - MAX_SWATCHES
+
+  return (
+    <article className="product-card">
+      <Link to={`/product/${product.slug}?color=${active.key}`} className="product-card__media">
+        {product.isNew && <span className="product-card__badge">{t('product.new')}</span>}
+        <GarmentIllustration
+          className="product-card__art"
+          garment={garmentFor(product)}
+          color={active.hex}
+          title={`${name} — ${pick(active, 'name')}`}
+        />
+      </Link>
+
+      <div className="product-card__info">
+        <Link to={`/product/${product.slug}?color=${active.key}`} className="product-card__name">
+          {name}
+        </Link>
+        <p className="product-card__price">{formatPrice(product.price_rsd)}</p>
+        <div className="product-card__colors">
+          <ul className="swatches" aria-label={t('product.color')}>
+            {product.colors.slice(0, MAX_SWATCHES).map((color, index) => (
+              <li key={color.id}>
+                <button
+                  type="button"
+                  className={`swatch${index === activeIndex ? ' is-active' : ''}`}
+                  style={{ '--swatch': color.hex }}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onFocus={() => setActiveIndex(index)}
+                  onClick={() => setActiveIndex(index)}
+                  aria-label={pick(color, 'name')}
+                  aria-pressed={index === activeIndex}
+                  title={pick(color, 'name')}
+                />
+              </li>
+            ))}
+          </ul>
+          {extra > 0 && <span className="product-card__more">+{extra}</span>}
+          <span className="product-card__count">
+            {t('product.colors', { count: product.colors.length })}
+          </span>
+        </div>
+      </div>
+    </article>
+  )
+}

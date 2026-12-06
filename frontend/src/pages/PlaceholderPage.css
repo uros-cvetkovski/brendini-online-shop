@@ -1,0 +1,20 @@
+.placeholder {
+  padding: clamp(80px, 12vw, 160px) 0;
+}
+
+.placeholder__inner {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.placeholder__title {
+  font-size: clamp(40px, 5vw, 64px);
+}
+
+.placeholder__text {
+  max-width: 46ch;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
