@@ -27,6 +27,8 @@ const en = {
       'Essential menswear, cut to last. One silhouette, many colours — choose yours.',
     heroCta: 'Shop the collection',
     heroSecondary: 'New in',
+    looks: 'Looks',
+    lookN: 'Look {n}',
     categoriesEyebrow: 'Wardrobe',
     categoriesTitle: 'Categories',
     featuredEyebrow: 'Season edit',
@@ -61,7 +63,8 @@ const en = {
     all: 'All',
     count: { one: '{count} product', other: '{count} products' },
     empty: 'There are no products in this category yet.',
-    filtersSoon: 'Colour, size and price filters arrive in the next phase.',
+    colorTitle: 'Colour: {color}',
+    clearColor: 'Clear colour',
   },
   cart: {
     title: 'Shopping bag',

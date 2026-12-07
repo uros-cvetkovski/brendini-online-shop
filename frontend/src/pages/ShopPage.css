@@ -58,10 +58,39 @@
   color: var(--bg);
 }
 
-.shop__note {
+.shop__colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 36px;
+}
+
+.shop__colors-label {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.swatches--filter {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.swatches--filter .swatch {
+  width: 20px;
+  height: 20px;
+}
+
+.shop__clear {
   font-size: 12px;
   color: var(--muted);
-  margin-bottom: 36px;
+  border-bottom: 1px solid currentColor;
+}
+
+.shop__clear:hover {
+  color: var(--ink);
 }
 
 .shop__empty {

@@ -153,6 +153,23 @@ export const PRODUCTS = [
   }),
 ]
 
+// Campaign photos with models for the home page hero. Each look links to the main
+// product the model is wearing.
+export const LOOKS = [
+  { id: 'burgundy-quarter-zip', image: '/images/looks/look-burgundy-quarter-zip.webp', product: 'merino-quarter-zip', color: 'burgundy' },
+  { id: 'navy-polo', image: '/images/looks/look-navy-polo.webp', product: 'pique-polo', color: 'navy' },
+  { id: 'black-quarter-zip', image: '/images/looks/look-black-quarter-zip.webp', product: 'merino-quarter-zip', color: 'black' },
+  { id: 'burgundy-polo', image: '/images/looks/look-burgundy-polo.webp', product: 'pique-polo', color: 'burgundy' },
+  { id: 'black-oxford', image: '/images/looks/look-black-oxford.webp', product: 'oxford-shirt', color: 'black' },
+  { id: 'black-turtleneck', image: '/images/looks/look-black-turtleneck.webp', product: 'cotton-turtleneck', color: 'black' },
+]
+
+// Colours that at least one product comes in, in palette order.
+export function usedColorKeys() {
+  const used = new Set(PRODUCTS.flatMap((p) => p.colors.map((c) => c.key)))
+  return Object.keys(COLORS).filter((key) => used.has(key))
+}
+
 export function getCategory(slug) {
   return CATEGORIES.find((c) => c.slug === slug)
 }

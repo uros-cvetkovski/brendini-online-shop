@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { SHOP } from '../config/brand.js'
-import { CATEGORIES, COLORS, PRODUCTS, productImage } from '../data/mockData.js'
+import { CATEGORIES, COLORS, PRODUCTS, productImage, usedColorKeys } from '../data/mockData.js'
 import ProductImage from '../components/ProductImage.jsx'
+import HeroLookbook from '../components/HeroLookbook.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { ArrowIcon } from '../components/Icons.jsx'
 import './HomePage.css'
@@ -20,12 +21,6 @@ const CATEGORY_COVERS = {
   trousers: ['chino-trousers', 'stone'],
   jeans: ['slim-jeans', 'indigo'],
   belts: ['leather-belt', 'chocolate'],
-}
-
-const HERO = {
-  main: { to: '/product/merino-quarter-zip?color=burgundy', src: productImage('merino-quarter-zip', 'burgundy') },
-  a: { to: '/product/oxford-shirt?color=navy', src: productImage('oxford-shirt', 'navy') },
-  b: { to: '/product/chino-trousers?color=stone', src: productImage('chino-trousers', 'stone') },
 }
 
 const EDITORIAL = [
@@ -56,13 +51,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="hero__visual" aria-hidden="true">
-            {['main', 'a', 'b'].map((slot) => (
-              <Link key={slot} to={HERO[slot].to} className={`hero__tile hero__tile--${slot}`} tabIndex={-1}>
-                <ProductImage src={HERO[slot].src} eager />
-              </Link>
-            ))}
-          </div>
+          <HeroLookbook />
         </div>
       </section>
 
@@ -144,10 +133,12 @@ export default function HomePage() {
             </Link>
           </div>
           <ul className="palette__grid">
-            {Object.entries(COLORS).map(([key, color]) => (
-              <li key={key} className="palette__item">
-                <span className="palette__chip" style={{ background: color.hex }} />
-                <span className="palette__name">{pick(color, 'name')}</span>
+            {usedColorKeys().map((key) => (
+              <li key={key}>
+                <Link to={`/shop?color=${key}`} className="palette__item">
+                  <span className="palette__chip" style={{ background: COLORS[key].hex }} />
+                  <span className="palette__name">{pick(COLORS[key], 'name')}</span>
+                </Link>
               </li>
             ))}
           </ul>

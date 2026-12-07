@@ -8,9 +8,12 @@ import './ProductCard.css'
 
 const MAX_SWATCHES = 5
 
-export default function ProductCard({ product }) {
+// colorKey: colour to show first (e.g. when the shop is filtered by colour).
+export default function ProductCard({ product, colorKey }) {
   const { t, pick } = useI18n()
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [activeIndex, setActiveIndex] = useState(() =>
+    Math.max(0, product.colors.findIndex((c) => c.key === colorKey)),
+  )
   const active = product.colors[activeIndex]
   const name = pick(product, 'name')
   const extra = product.colors.length - MAX_SWATCHES

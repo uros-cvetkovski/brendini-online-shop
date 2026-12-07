@@ -27,6 +27,8 @@ const sr = {
       'Osnovni komadi muške garderobe, krojeni da traju. Jedan kroj, više boja — izaberi svoju.',
     heroCta: 'Pogledaj kolekciju',
     heroSecondary: 'Novo u ponudi',
+    looks: 'Izgledi',
+    lookN: 'Izgled {n}',
     categoriesEyebrow: 'Garderoba',
     categoriesTitle: 'Kategorije',
     featuredEyebrow: 'Izbor sezone',
@@ -61,7 +63,8 @@ const sr = {
     all: 'Sve',
     count: { one: '{count} proizvod', few: '{count} proizvoda', other: '{count} proizvoda' },
     empty: 'Trenutno nema proizvoda u ovoj kategoriji.',
-    filtersSoon: 'Filteri po boji, veličini i ceni stižu u sledećoj fazi.',
+    colorTitle: 'Boja: {color}',
+    clearColor: 'Poništi boju',
   },
   cart: {
     title: 'Korpa',
