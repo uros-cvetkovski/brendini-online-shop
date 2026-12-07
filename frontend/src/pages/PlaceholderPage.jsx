@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import './PlaceholderPage.css'
 
-// Simple page used for sections that are built in later phases (cart, admin) and for 404.
+// Simple page used for sections that are built in later phases (admin).
 export default function PlaceholderPage({ titleKey, textKey, eyebrow }) {
   const { t } = useI18n()
   return (

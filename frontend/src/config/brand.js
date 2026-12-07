@@ -9,5 +9,6 @@ export const BRAND = {
 export const SHOP = {
   currency: 'RSD',
   freeShippingFromRsd: 10000,
+  shippingRsd: 450,
   returnDays: 14,
 }

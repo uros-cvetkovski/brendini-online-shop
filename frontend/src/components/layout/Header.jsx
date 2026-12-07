@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useI18n } from '../../i18n/I18nContext.jsx'
+import { useCart } from '../../cart/CartContext.jsx'
 import { BRAND, SHOP } from '../../config/brand.js'
 import { CATEGORIES, CATEGORY_GROUPS, productImage } from '../../data/mockData.js'
 import { formatPrice } from '../../utils/format.js'
@@ -29,6 +30,7 @@ function CategoryColumns({ onNavigate }) {
 
 export default function Header() {
   const { t } = useI18n()
+  const cart = useCart()
   const location = useLocation()
   const [megaOpen, setMegaOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -106,10 +108,18 @@ export default function Header() {
 
           <div className="header-actions">
             <LanguageToggle className="header-lang" />
-            <Link to="/cart" className="icon-btn cart-btn" aria-label={t('nav.cart')}>
+            <button
+              type="button"
+              className="icon-btn cart-btn"
+              onClick={() => {
+                closeAll()
+                cart.openDrawer()
+              }}
+              aria-label={`${t('nav.cart')} (${cart.count})`}
+            >
               <BagIcon />
-              <span className="cart-btn__count">0</span>
-            </Link>
+              {cart.count > 0 && <span className="cart-btn__count">{cart.count}</span>}
+            </button>
           </div>
         </div>
 

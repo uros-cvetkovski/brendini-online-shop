@@ -44,6 +44,9 @@ const SIZES = {
   belts: ['85', '90', '95', '100', '105'],
 }
 
+// All sizes in display order (used by the shop size filter).
+export const SIZE_ORDER = [...SIZES.tops, ...SIZES.bottoms, ...SIZES.belts]
+
 // Deterministic "random" stock so the data looks realistic but never changes.
 function buildVariants(productId, colorIndex, sizes) {
   return sizes.map((size, i) => ({
@@ -59,6 +62,7 @@ function product({ id, slug, category, sizes, colors, withPhotos = true, ...rest
     id,
     slug,
     categorySlug: category,
+    sizeType: sizes,
     ...rest,
     colors: colors.map((key, index) => ({
       id: `${id}-${key}`,
