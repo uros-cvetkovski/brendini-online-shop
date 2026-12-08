@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { getProduct } from '../data/mockData.js'
+import { useCatalog } from '../catalog/CatalogContext.jsx'
 import { SHOP } from '../config/brand.js'
 
 // The bag is kept in the browser (localStorage), like the course example
 // (Osnove veb programiranja – sekcija 3). Stored items are small references
 // { slug, colorKey, size, qty }; product data and prices are always looked up
-// fresh, so a stale bag can never show an old price.
+// fresh from the catalogue (database), so a stale bag can never show an old price.
 
 const STORAGE_KEY = 'brendini.cart'
 const CartContext = createContext(null)
@@ -33,7 +33,7 @@ function loadItems() {
 }
 
 // Turns a stored item into a full cart line, or null if the product/colour/size no longer exists.
-function resolveLine(item) {
+function resolveLine(item, getProduct) {
   const product = getProduct(item.slug)
   const color = product?.colors.find((c) => c.key === item.colorKey)
   const variant = color?.variants.find((v) => v.size === item.size)
@@ -56,6 +56,7 @@ export function shippingFor(subtotal) {
 }
 
 export function CartProvider({ children }) {
+  const { getProduct } = useCatalog()
   const [items, setItems] = useState(loadItems)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
@@ -79,7 +80,7 @@ export function CartProvider({ children }) {
   // Adds qty pieces; never more than the stock. Returns how many were actually added.
   const addItem = useCallback(
     ({ slug, colorKey, size, qty = 1 }) => {
-      const line = resolveLine({ slug, colorKey, size, qty: 1 })
+      const line = resolveLine({ slug, colorKey, size, qty: 1 }, getProduct)
       if (!line) return 0
       const key = lineKey({ slug, colorKey, size })
       const current = items.find((i) => lineKey(i) === key)?.qty ?? 0
@@ -92,19 +93,19 @@ export function CartProvider({ children }) {
       )
       return next - current
     },
-    [items],
+    [items, getProduct],
   )
 
   const setQty = useCallback((key, qty) => {
     setItems((prev) =>
       prev.flatMap((i) => {
         if (lineKey(i) !== key) return [i]
-        const line = resolveLine(i)
+        const line = resolveLine(i, getProduct)
         const next = Math.min(line?.maxQty ?? 0, qty)
         return next > 0 ? [{ ...i, qty: next }] : []
       }),
     )
-  }, [])
+  }, [getProduct])
 
   const removeItem = useCallback((key) => setItems((prev) => prev.filter((i) => lineKey(i) !== key)), [])
   const clear = useCallback(() => setItems([]), [])
@@ -112,7 +113,7 @@ export function CartProvider({ children }) {
   const closeDrawer = useCallback(() => setDrawerOpen(false), [])
 
   const value = useMemo(() => {
-    const lines = items.map(resolveLine).filter(Boolean)
+    const lines = items.map((i) => resolveLine(i, getProduct)).filter(Boolean)
     const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0)
     const shipping = shippingFor(subtotal)
     return {
@@ -131,7 +132,7 @@ export function CartProvider({ children }) {
       openDrawer,
       closeDrawer,
     }
-  }, [items, drawerOpen, addItem, setQty, removeItem, clear, openDrawer, closeDrawer])
+  }, [items, getProduct, drawerOpen, addItem, setQty, removeItem, clear, openDrawer, closeDrawer])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

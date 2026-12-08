@@ -1,0 +1,36 @@
+/* Loading / error state while the catalogue comes from the API */
+.page-status {
+  min-height: 60vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 48px var(--gutter);
+  text-align: center;
+  color: var(--muted);
+}
+
+.page-status p {
+  max-width: 44ch;
+}
+
+.page-status__spinner {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: page-status-spin 0.9s linear infinite;
+}
+
+@keyframes page-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-status__spinner {
+    animation-duration: 3s;
+  }
+}

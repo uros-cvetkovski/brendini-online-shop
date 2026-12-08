@@ -1,6 +1,7 @@
 import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
-import { CATEGORIES, COLORS, PRODUCTS, SIZE_ORDER, getCategory, usedColorKeys } from '../data/mockData.js'
+import { useCatalog } from '../catalog/CatalogContext.jsx'
+import { SIZE_ORDER } from '../data/siteContent.js'
 import ProductCard from '../components/ProductCard.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
 import './ShopPage.css'
@@ -33,18 +34,19 @@ export default function ShopPage() {
   const { category: categorySlug } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const { t, pick } = useI18n()
+  const { categories, colors, products, getCategory, usedColorKeys } = useCatalog()
 
   const category = categorySlug ? getCategory(categorySlug) : null
   if (categorySlug && !category) return <NotFoundPage />
 
-  const colorKey = COLORS[searchParams.get('color')] ? searchParams.get('color') : null
-  const color = colorKey ? COLORS[colorKey] : null
+  const colorKey = colors[searchParams.get('color')] ? searchParams.get('color') : null
+  const color = colorKey ? colors[colorKey] : null
   const onlyNew = !category && searchParams.get('filter') === 'new'
   const price = PRICE_BUCKETS[searchParams.get('price')] ? searchParams.get('price') : null
   const sort = SORTS[searchParams.get('sort')] ? searchParams.get('sort') : 'featured'
 
   // Products of the current category / "new" / colour — the base for the size list.
-  const base = PRODUCTS.filter((p) => {
+  const base = products.filter((p) => {
     if (category && p.categorySlug !== category.slug) return false
     if (onlyNew && !p.isNew) return false
     if (colorKey && !p.colors.some((c) => c.key === colorKey)) return false
@@ -55,7 +57,7 @@ export default function ShopPage() {
   const sizeOptions = SIZE_ORDER.filter((s) => availableSizes.has(s))
   const size = sizeOptions.includes(searchParams.get('size')) ? searchParams.get('size') : null
 
-  const products = base
+  const shown = base
     .filter((p) => !size || sizesInStock(p, colorKey).has(size))
     .filter((p) => !price || PRICE_BUCKETS[price](p.price_rsd))
     .sort(SORTS[sort]) // Array.prototype.sort is stable, so ties keep catalogue order
@@ -101,7 +103,7 @@ export default function ShopPage() {
           </nav>
           <h1 className="shop__title">{title}</h1>
           <p className="shop__count">
-            {t('shop.count', { count: products.length })}
+            {t('shop.count', { count: shown.length })}
             {color && category && ` · ${pick(color, 'name')}`}
           </p>
         </header>
@@ -116,7 +118,7 @@ export default function ShopPage() {
               {t('shop.all')}
             </NavLink>
           </li>
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <li key={c.slug}>
               <NavLink
                 to={withFilters(`/shop/${c.slug}`)}
@@ -132,16 +134,16 @@ export default function ShopPage() {
           <div className="shop__colors">
             <span className="shop__filter-label">{t('shop.filters.color')}</span>
             <ul className="swatches swatches--filter">
-              {usedColorKeys().map((key) => (
+              {usedColorKeys.map((key) => (
                 <li key={key}>
                   <button
                     type="button"
                     className={`swatch${key === colorKey ? ' is-active' : ''}`}
-                    style={{ '--swatch': COLORS[key].hex }}
+                    style={{ '--swatch': colors[key].hex }}
                     onClick={() => setFilter('color', key === colorKey ? null : key)}
-                    aria-label={pick(COLORS[key], 'name')}
+                    aria-label={pick(colors[key], 'name')}
                     aria-pressed={key === colorKey}
-                    title={pick(COLORS[key], 'name')}
+                    title={pick(colors[key], 'name')}
                   />
                 </li>
               ))}
@@ -195,9 +197,9 @@ export default function ShopPage() {
           </div>
         </div>
 
-        {products.length > 0 ? (
+        {shown.length > 0 ? (
           <div className="product-grid">
-            {products.map((product) => (
+            {shown.map((product) => (
               <ProductCard key={`${product.id}-${colorKey ?? ''}`} product={product} colorKey={colorKey} />
             ))}
           </div>

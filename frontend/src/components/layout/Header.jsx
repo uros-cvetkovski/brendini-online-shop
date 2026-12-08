@@ -3,7 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { useCart } from '../../cart/CartContext.jsx'
 import { BRAND, SHOP } from '../../config/brand.js'
-import { CATEGORIES, CATEGORY_GROUPS, productImage } from '../../data/mockData.js'
+import { useCatalog } from '../../catalog/CatalogContext.jsx'
+import { CATEGORY_GROUPS, MEGA_PROMO } from '../../data/siteContent.js'
 import { formatPrice } from '../../utils/format.js'
 import ProductImage from '../ProductImage.jsx'
 import LanguageToggle from './LanguageToggle.jsx'
@@ -12,11 +13,12 @@ import './Header.css'
 
 function CategoryColumns({ onNavigate }) {
   const { t, pick } = useI18n()
+  const { categories } = useCatalog()
   return CATEGORY_GROUPS.map((group) => (
     <div key={group} className="menu-group">
       <p className="eyebrow">{t(`groups.${group}`)}</p>
       <ul>
-        {CATEGORIES.filter((c) => c.group === group).map((category) => (
+        {categories.filter((c) => c.group === group).map((category) => (
           <li key={category.slug}>
             <Link to={`/shop/${category.slug}`} onClick={onNavigate}>
               {pick(category, 'name')}
@@ -31,6 +33,7 @@ function CategoryColumns({ onNavigate }) {
 export default function Header() {
   const { t } = useI18n()
   const cart = useCart()
+  const { productImage } = useCatalog()
   const location = useLocation()
   const [megaOpen, setMegaOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -139,9 +142,9 @@ export default function Header() {
               </div>
               <CategoryColumns onNavigate={closeAll} />
             </div>
-            <Link to="/shop/quarter-zips" className="mega-promo" onClick={closeAll}>
+            <Link to={MEGA_PROMO.to} className="mega-promo" onClick={closeAll}>
               <div className="mega-promo__art">
-                <ProductImage src={productImage('merino-quarter-zip', 'grey')} />
+                <ProductImage src={productImage(MEGA_PROMO.product, MEGA_PROMO.color)} />
               </div>
               <div>
                 <p className="eyebrow">{t('megaMenu.promoEyebrow')}</p>

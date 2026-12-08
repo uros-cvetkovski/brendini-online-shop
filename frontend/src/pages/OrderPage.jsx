@@ -9,13 +9,17 @@ import './CheckoutPage.css'
 export default function OrderPage() {
   const { id } = useParams()
   const { t, pick, lang } = useI18n()
-  const [state, setState] = useState({ id: null, order: null })
+  const [state, setState] = useState({ id: null, order: null, failed: false })
 
   useEffect(() => {
     let active = true
-    getOrder(id).then((order) => {
-      if (active) setState({ id, order })
-    })
+    getOrder(id)
+      .then((order) => {
+        if (active) setState({ id, order, failed: false })
+      })
+      .catch(() => {
+        if (active) setState({ id, order: null, failed: true })
+      })
     return () => {
       active = false
     }
@@ -28,7 +32,7 @@ export default function OrderPage() {
     return (
       <section className="order">
         <div className="container order__inner">
-          <h1 className="order__title">{t('order.notFound')}</h1>
+          <h1 className="order__title">{state.failed ? t('status.error') : t('order.notFound')}</h1>
           <Link to="/shop" className="btn btn-outline">
             {t('cart.continue')}
           </Link>
@@ -50,7 +54,7 @@ export default function OrderPage() {
         <p className="eyebrow">{t(`order.status.${order.status}`)} · {date}</p>
         <h1 className="order__title">{t('order.title')}</h1>
         <p className="order__number">
-          {t('order.number')}: <strong>{order.id}</strong>
+          {t('order.number')}: <strong>{order.number}</strong>
         </p>
         <p className="order__text">{t('order.text')}</p>
 

@@ -1,4 +1,9 @@
 const sr = {
+  status: {
+    loading: 'Učitavanje…',
+    error: 'Prodavnica trenutno nije dostupna. Proveri internet vezu i pokušaj ponovo.',
+    retry: 'Pokušaj ponovo',
+  },
   announcement: 'Besplatna dostava za porudžbine preko {amount} · Plaćanje pouzećem',
   nav: {
     shop: 'Prodavnica',
@@ -142,6 +147,7 @@ const sr = {
       postalCode: 'Poštanski broj ima 5 cifara.',
       generic: 'Porudžbina nije poslata. Pokušaj ponovo.',
       stock: 'Neki artikli više nisu dostupni u traženoj količini. Proveri korpu.',
+      network: 'Nema veze sa serverom. Pokušaj ponovo za koji trenutak.',
     },
     placeOrder: 'Poruči ({total})',
     placing: 'Šaljem porudžbinu…',

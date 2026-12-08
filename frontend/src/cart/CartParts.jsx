@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { useCart } from './CartContext.jsx'
-import { garmentFor } from '../data/mockData.js'
+import { useCatalog } from '../catalog/CatalogContext.jsx'
 import { SHOP } from '../config/brand.js'
 import { formatPrice } from '../utils/format.js'
 import ProductImage from '../components/ProductImage.jsx'
@@ -42,6 +42,7 @@ export function QtyStepper({ value, max, onChange }) {
 export function CartLine({ line, editable = true, onNavigate }) {
   const { t, pick } = useI18n()
   const cart = useCart()
+  const { garmentFor } = useCatalog()
   const { product, color } = line
   const href = `/product/${product.slug}?color=${color.key}`
   const name = pick(product, 'name')

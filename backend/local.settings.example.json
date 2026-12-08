@@ -1,0 +1,12 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AZURE_SQL_CONNECTIONSTRING": "Server=SERVER.database.windows.net,1433;Database=DATABASE_NAME;UID=SQL_SERVER_LOGIN;PWD=SQL_PASSWORD;Encrypt=yes;TrustServerCertificate=no;"
+  },
+  "Host": {
+    "CORS": "http://localhost:5173",
+    "CORSCredentials": false
+  }
+}

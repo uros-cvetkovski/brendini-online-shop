@@ -1,0 +1,24 @@
+# Optional local database for development and testing (lecture 11 — Docker Compose).
+# The real project uses Azure SQL; this SQL Server runs the same schema.sql / seed.sql.
+#
+#   cp .env.example .env        # set a strong MSSQL_SA_PASSWORD
+#   docker compose up -d
+#
+# Connection string for backend/local.settings.json:
+#   Server=localhost,1433;Database=brendini;UID=sa;PWD=<password>;Encrypt=yes;TrustServerCertificate=yes;
+
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64 # runs through Rosetta on Apple Silicon
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+      MSSQL_PID: Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql-data:/var/opt/mssql
+
+volumes:
+  sql-data:

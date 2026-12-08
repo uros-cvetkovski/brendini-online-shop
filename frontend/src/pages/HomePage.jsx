@@ -1,36 +1,18 @@
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { SHOP } from '../config/brand.js'
-import { CATEGORIES, COLORS, PRODUCTS, productImage, usedColorKeys } from '../data/mockData.js'
+import { useCatalog } from '../catalog/CatalogContext.jsx'
+import { CATEGORY_COVERS, EDITORIAL } from '../data/siteContent.js'
 import ProductImage from '../components/ProductImage.jsx'
 import HeroLookbook from '../components/HeroLookbook.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { ArrowIcon } from '../components/Icons.jsx'
 import './HomePage.css'
 
-// Which product photo represents each category on the home page
-// (categories without photos fall back to an illustration in this colour).
-const CATEGORY_COVERS = {
-  't-shirts': ['essential-cotton-tee', 'navy'],
-  polo: ['pique-polo', 'burgundy'],
-  shirts: ['oxford-shirt', 'white'],
-  turtlenecks: ['cotton-turtleneck', 'black'],
-  'quarter-zips': ['merino-quarter-zip', 'grey'],
-  sweaters: ['cotton-crewneck', 'beige'],
-  hoodies: ['cotton-hoodie', 'olive'],
-  trousers: ['chino-trousers', 'stone'],
-  jeans: ['slim-jeans', 'indigo'],
-  belts: ['leather-belt', 'chocolate'],
-}
-
-const EDITORIAL = [
-  { to: '/shop/sweaters', src: productImage('cotton-crewneck', 'green') },
-  { to: '/shop/trousers', src: productImage('chino-trousers', 'black') },
-]
-
 export default function HomePage() {
   const { t, pick } = useI18n()
-  const featured = PRODUCTS.filter((p) => p.featured).slice(0, 8)
+  const { categories, colors, products, productImage, usedColorKeys } = useCatalog()
+  const featured = products.filter((p) => p.featured).slice(0, 8)
   const editorial = t('home.editorial')
 
   return (
@@ -65,7 +47,7 @@ export default function HomePage() {
             <Link to="/shop" className="link-underline">{t('home.viewAll')}</Link>
           </div>
           <ul className="category-strip">
-            {CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const [slug, colorKey] = CATEGORY_COVERS[category.slug] ?? []
               return (
               <li key={category.slug}>
@@ -74,7 +56,7 @@ export default function HomePage() {
                     <ProductImage
                       src={productImage(slug, colorKey)}
                       garment={category.garment}
-                      color={COLORS[colorKey]?.hex}
+                      color={colors[colorKey]?.hex}
                     />
                   </span>
                   <span className="category-tile__name">{pick(category, 'name')}</span>
@@ -91,7 +73,7 @@ export default function HomePage() {
           {EDITORIAL.map((item, index) => (
             <Link key={item.to} to={item.to} className="editorial-card">
               <div className="editorial-card__art">
-                <ProductImage src={item.src} />
+                <ProductImage src={productImage(item.product, item.color)} />
               </div>
               <div className="editorial-card__copy">
                 <p className="eyebrow">{editorial[index].eyebrow}</p>
@@ -133,11 +115,11 @@ export default function HomePage() {
             </Link>
           </div>
           <ul className="palette__grid">
-            {usedColorKeys().map((key) => (
+            {usedColorKeys.map((key) => (
               <li key={key}>
                 <Link to={`/shop?color=${key}`} className="palette__item">
-                  <span className="palette__chip" style={{ background: COLORS[key].hex }} />
-                  <span className="palette__name">{pick(COLORS[key], 'name')}</span>
+                  <span className="palette__chip" style={{ background: colors[key].hex }} />
+                  <span className="palette__name">{pick(colors[key], 'name')}</span>
                 </Link>
               </li>
             ))}

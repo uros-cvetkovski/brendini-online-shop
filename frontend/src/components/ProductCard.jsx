@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
-import { garmentFor } from '../data/mockData.js'
+import { useCatalog } from '../catalog/CatalogContext.jsx'
 import { formatPrice } from '../utils/format.js'
 import ProductImage from './ProductImage.jsx'
 import './ProductCard.css'
@@ -11,6 +11,7 @@ const MAX_SWATCHES = 5
 // colorKey: colour to show first (e.g. when the shop is filtered by colour).
 export default function ProductCard({ product, colorKey }) {
   const { t, pick } = useI18n()
+  const { garmentFor } = useCatalog()
   const [activeIndex, setActiveIndex] = useState(() =>
     Math.max(0, product.colors.findIndex((c) => c.key === colorKey)),
   )

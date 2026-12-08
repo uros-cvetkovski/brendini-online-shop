@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
-import { COLORS, LOOKS, getProduct } from '../data/mockData.js'
+import { useCatalog } from '../catalog/CatalogContext.jsx'
+import { LOOKS } from '../data/siteContent.js'
 import { ArrowIcon } from './Icons.jsx'
 import './HeroLookbook.css'
 
@@ -16,8 +17,9 @@ function prefersReducedMotion() {
 
 function LookLink({ look, active = true, eager = false }) {
   const { pick } = useI18n()
+  const { getProduct, colors } = useCatalog()
   const product = getProduct(look.product)
-  const label = `${pick(product, 'name')} · ${pick(COLORS[look.color], 'name')}`
+  const label = [pick(product, 'name'), pick(colors[look.color], 'name')].filter(Boolean).join(' · ')
 
   return (
     <Link

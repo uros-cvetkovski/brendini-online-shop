@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { BRAND, SHOP } from '../../config/brand.js'
-import { CATEGORIES } from '../../data/mockData.js'
+import { useCatalog } from '../../catalog/CatalogContext.jsx'
 import { formatPrice } from '../../utils/format.js'
 import LanguageToggle from './LanguageToggle.jsx'
 import './Footer.css'
 
 export default function Footer() {
   const { t, pick } = useI18n()
+  const { categories } = useCatalog()
   const serviceVars = { amount: formatPrice(SHOP.freeShippingFromRsd), days: SHOP.returnDays }
 
   return (
@@ -22,7 +23,7 @@ export default function Footer() {
         <div>
           <p className="footer-title">{t('footer.shop')}</p>
           <ul className="footer-list footer-list--cols">
-            {CATEGORIES.map((category) => (
+            {categories.map((category) => (
               <li key={category.slug}>
                 <Link to={`/shop/${category.slug}`}>{pick(category, 'name')}</Link>
               </li>

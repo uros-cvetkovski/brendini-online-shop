@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { useCart } from '../cart/CartContext.jsx'
-import { PRODUCTS, garmentFor, getCategory, getProduct } from '../data/mockData.js'
+import { useCatalog } from '../catalog/CatalogContext.jsx'
 import { SHOP } from '../config/brand.js'
 import { formatPrice } from '../utils/format.js'
 import ProductImage from '../components/ProductImage.jsx'
@@ -14,6 +14,7 @@ const LOW_STOCK = 2
 
 export default function ProductPage() {
   const { slug } = useParams()
+  const { getProduct } = useCatalog()
   const product = getProduct(slug)
   if (!product) return <NotFoundPage />
   // key resets size selection etc. when navigating to another product
@@ -24,6 +25,7 @@ function ProductDetails({ product }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const { t, pick } = useI18n()
   const cart = useCart()
+  const { products, garmentFor, getCategory } = useCatalog()
   const [size, setSize] = useState(null)
   const [message, setMessage] = useState(null) // { type: 'error' | 'info', text }
 
@@ -34,8 +36,8 @@ function ProductDetails({ product }) {
   const sizeHint = t(`product.sizeHint.${product.sizeType}`)
   const vars = { amount: formatPrice(SHOP.freeShippingFromRsd), days: SHOP.returnDays }
 
-  const related = PRODUCTS.filter(
-    (p) => p.slug !== product.slug && getCategory(p.categorySlug).group === category.group,
+  const related = products.filter(
+    (p) => p.slug !== product.slug && getCategory(p.categorySlug)?.group === category?.group,
   ).slice(0, 4)
 
   const selectColor = (key) => {

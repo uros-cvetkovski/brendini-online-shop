@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { useCart } from '../cart/CartContext.jsx'
+import { useCatalog } from '../catalog/CatalogContext.jsx'
 import { CartLine, CartTotals } from '../cart/CartParts.jsx'
 import { createOrder } from '../api/orders.js'
 import { formatPrice } from '../utils/format.js'
@@ -26,6 +27,7 @@ function validate(form) {
 export default function CheckoutPage() {
   const { t } = useI18n()
   const cart = useCart()
+  const catalog = useCatalog()
   const navigate = useNavigate()
   const [form, setForm] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState({})
@@ -50,7 +52,7 @@ export default function CheckoutPage() {
       document.getElementById(`checkout-${Object.keys(found)[0]}`)?.focus()
       return
     }
-    // Stock check right before ordering (the API repeats it on the server in Phase 4).
+    // Quick stock check in the browser; the server checks again (and lowers the stock) when saving.
     if (cart.lines.some((l) => l.qty > l.variant.stock)) {
       setFormError(t('checkout.errors.stock'))
       return
@@ -59,31 +61,34 @@ export default function CheckoutPage() {
     setPlacing(true)
     try {
       const customer = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]))
+      // Prices are not sent: the server reads them from the database.
       const order = await createOrder({
         customer,
         paymentMethod: 'cod',
-        items: cart.lines.map((l) => ({
-          slug: l.slug,
-          colorKey: l.colorKey,
-          size: l.size,
-          qty: l.qty,
-          unitPrice: l.unitPrice,
-          name_sr: l.product.name_sr,
-          name_en: l.product.name_en,
-          color_sr: l.color.name_sr,
-          color_en: l.color.name_en,
-          image: l.color.images[0] ?? null,
-        })),
-        subtotal: cart.subtotal,
-        shipping: cart.shipping,
-        total: cart.total,
+        items: cart.lines.map((l) => ({ slug: l.slug, colorKey: l.colorKey, size: l.size, qty: l.qty })),
       })
       setPlaced(true)
       cart.clear()
       navigate(`/order/${order.id}`, { replace: true })
-    } catch {
-      setFormError(t('checkout.errors.generic'))
+      catalog.reload() // stock changed
+    } catch (error) {
       setPlacing(false)
+      if (error.status === 409) {
+        // someone bought the last pieces meanwhile — refresh stock so the bag shows the limits
+        setFormError(t('checkout.errors.stock'))
+        catalog.reload()
+      } else if (error.status === 400 && error.data.fields) {
+        const known = Object.keys(EMPTY_FORM)
+        const fieldErrors = Object.fromEntries(
+          Object.entries(error.data.fields).filter(([k]) => known.includes(k)),
+        )
+        setErrors(fieldErrors)
+        setFormError(t('checkout.errors.generic'))
+      } else if (error.status === 0) {
+        setFormError(t('checkout.errors.network'))
+      } else {
+        setFormError(t('checkout.errors.generic'))
+      }
     }
   }
 

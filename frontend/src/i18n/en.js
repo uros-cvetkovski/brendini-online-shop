@@ -1,4 +1,9 @@
 const en = {
+  status: {
+    loading: 'Loading…',
+    error: 'The shop is not available right now. Check your connection and try again.',
+    retry: 'Try again',
+  },
   announcement: 'Free shipping on orders over {amount} · Cash on delivery',
   nav: {
     shop: 'Shop',
@@ -142,6 +147,7 @@ const en = {
       postalCode: 'Postal code has 5 digits.',
       generic: 'The order was not sent. Please try again.',
       stock: 'Some items are no longer available in the requested quantity. Please check your bag.',
+      network: 'Could not reach the server. Please try again in a moment.',
     },
     placeOrder: 'Place order ({total})',
     placing: 'Placing order…',
