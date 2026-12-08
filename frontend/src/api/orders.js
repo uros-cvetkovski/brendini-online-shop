@@ -21,6 +21,10 @@ function makeOrderId() {
 }
 
 export async function createOrder(payload) {
+  // Body of the request the checkout sends (POST /api/orders in Phase 4).
+  const body = JSON.stringify(payload, null, 2)
+  console.log('POST /api/orders — request body:\n' + body)
+
   const order = {
     id: makeOrderId(),
     status: 'new',
