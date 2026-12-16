@@ -4,12 +4,7 @@ import uuid
 
 from shared.config import MAX_ORDER_LINES, MAX_QTY_PER_LINE, shipping_for
 from shared.db import get_connection, rows_as_dicts
-
-
-class ValidationError(Exception):
-    def __init__(self, fields: dict):
-        super().__init__("invalid order")
-        self.fields = fields  # {"email": "email", "phone": "required", ...}
+from shared.errors import ValidationError  # {"email": "email", "phone": "required", ...}
 
 
 class StockError(Exception):

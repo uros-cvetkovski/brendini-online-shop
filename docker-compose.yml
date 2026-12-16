@@ -20,5 +20,16 @@ services:
     volumes:
       - sql-data:/var/opt/mssql
 
+  # Local Blob Storage emulator (instead of the Azure Storage account).
+  # Connection string for backend/local.settings.json: UseDevelopmentStorage=true
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --loose
+    ports:
+      - "10000:10000"
+    volumes:
+      - azurite-data:/data
+
 volumes:
   sql-data:
+  azurite-data:

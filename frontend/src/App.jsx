@@ -6,8 +6,11 @@ import ProductPage from './pages/ProductPage.jsx'
 import CartPage from './pages/CartPage.jsx'
 import CheckoutPage from './pages/CheckoutPage.jsx'
 import OrderPage from './pages/OrderPage.jsx'
-import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import AdminLayout from './admin/AdminLayout.jsx'
+import AdminProductsPage from './admin/AdminProductsPage.jsx'
+import AdminProductPage from './admin/AdminProductPage.jsx'
+import AdminOrdersPage from './admin/AdminOrdersPage.jsx'
 
 export default function App() {
   return (
@@ -20,8 +23,15 @@ export default function App() {
         <Route path="cart" element={<CartPage />} />
         <Route path="checkout" element={<CheckoutPage />} />
         <Route path="order/:id" element={<OrderPage />} />
-        <Route path="admin" element={<PlaceholderPage titleKey="admin.title" textKey="admin.soon" />} />
         <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      {/* Admin panel: its own layout, without the shop header and footer */}
+      <Route path="admin" element={<AdminLayout />}>
+        <Route index element={<AdminProductsPage />} />
+        <Route path="products/new" element={<AdminProductPage />} />
+        <Route path="products/:id" element={<AdminProductPage />} />
+        <Route path="orders" element={<AdminOrdersPage />} />
       </Route>
     </Routes>
   )

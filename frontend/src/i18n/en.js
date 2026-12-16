@@ -162,10 +162,6 @@ const en = {
     notFound: 'Order not found.',
     status: { new: 'New', confirmed: 'Confirmed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' },
   },
-  admin: {
-    title: 'Admin panel',
-    soon: 'The admin panel arrives in phase 5 (products, colours, stock, images and orders).',
-  },
   notFound: {
     title: 'Page not found',
     text: 'The page you are looking for does not exist or has moved.',

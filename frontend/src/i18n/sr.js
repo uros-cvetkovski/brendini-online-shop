@@ -162,10 +162,6 @@ const sr = {
     notFound: 'Porudžbina nije pronađena.',
     status: { new: 'Nova', confirmed: 'Potvrđena', shipped: 'Poslata', delivered: 'Isporučena', cancelled: 'Otkazana' },
   },
-  admin: {
-    title: 'Admin panel',
-    soon: 'Admin panel stiže u fazi 5 (proizvodi, boje, lager, slike i porudžbine).',
-  },
   notFound: {
     title: 'Stranica nije pronađena',
     text: 'Stranica koju tražiš ne postoji ili je premeštena.',
