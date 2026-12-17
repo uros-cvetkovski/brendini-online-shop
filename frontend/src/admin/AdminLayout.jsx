@@ -39,16 +39,20 @@ function Auth0Gate() {
     useAuth0()
   const location = useLocation()
 
-  // API calls take the access token from the SDK (it renews it when it expires).
+  // API calls take the access token from the SDK (it renews it when it expires). Set during render,
+  // before any admin page sends a request; cleared only on logout (an effect cleanup would also run
+  // in React's development double-mount and leave requests without a token).
   if (isAuthenticated) setTokenGetter(getAccessTokenSilently)
-  useEffect(() => () => setTokenGetter(null), [])
 
   const signOut = useCallback(() => {
     setTokenGetter(null)
     logout({ logoutParams: { returnTo: ADMIN_URL } })
   }, [logout])
 
-  const signIn = () => loginWithRedirect({ appState: { returnTo: location.pathname } })
+  const signIn = useCallback(
+    () => loginWithRedirect({ appState: { returnTo: location.pathname } }),
+    [loginWithRedirect, location.pathname],
+  )
 
   if (isLoading) {
     return (
@@ -70,7 +74,9 @@ function Auth0Gate() {
     )
   }
 
-  return <AdminShell user={user?.email ?? user?.name} onLogout={signOut} onUnauthorized={signIn} />
+  // A rejected token is shown as an error with a button — never an automatic redirect,
+  // which could loop between the site and Auth0.
+  return <AdminShell user={user?.email ?? user?.name} onLogout={signOut} onSignIn={signIn} />
 }
 
 // ---------- Admin key (local development without Auth0) ----------
@@ -143,7 +149,7 @@ function LoginCard({ onSubmit, children }) {
   )
 }
 
-function AdminShell({ user, onLogout, onUnauthorized }) {
+function AdminShell({ user, onLogout, onUnauthorized, onSignIn }) {
   const catalog = useCatalog()
   const [meta, setMeta] = useState(null)
   const [error, setError] = useState(null)
@@ -155,7 +161,7 @@ function AdminShell({ user, onLogout, onUnauthorized }) {
       .then((data) => active && setMeta(data))
       .catch((e) => {
         if (!active) return
-        if (e.status === 401) onUnauthorized()
+        if (e.status === 401 && onUnauthorized) onUnauthorized()
         else setError(e)
       })
     return () => {
@@ -194,6 +200,10 @@ function AdminShell({ user, onLogout, onUnauthorized }) {
             {error.status === 403 ? (
               <button type="button" className="admin-btn" onClick={onLogout}>
                 Odjava
+              </button>
+            ) : error.status === 401 && onSignIn ? (
+              <button type="button" className="admin-btn admin-btn--primary" onClick={onSignIn}>
+                Prijavi se ponovo
               </button>
             ) : (
               <button type="button" className="admin-btn" onClick={() => window.location.reload()}>

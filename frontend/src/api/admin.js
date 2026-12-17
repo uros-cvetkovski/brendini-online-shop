@@ -1,4 +1,5 @@
 import { API_URL, ApiError, apiFetch } from './client.js'
+import { AUTH0_ENABLED } from '../config/auth.js'
 
 // Admin API (/api/manage/...). Every request proves who the caller is:
 // - with Auth0: "Authorization: Bearer <access token>" (the token comes from the Auth0 SDK),
@@ -14,7 +15,10 @@ export function setTokenGetter(getter) {
 }
 
 async function authHeaders() {
-  if (!tokenGetter) return { 'X-Admin-Key': getAdminKey() }
+  if (!tokenGetter) {
+    if (AUTH0_ENABLED) throw new ApiError(401, { error: 'loginRequired' }) // not logged in yet
+    return { 'X-Admin-Key': getAdminKey() }
+  }
   let token
   try {
     token = await tokenGetter()
