@@ -1,83 +1,93 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
-import { admin, getAdminKey, setAdminKey } from '../api/admin.js'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Auth0Provider, useAuth0 } from '@auth0/auth0-react'
+import { admin, getAdminKey, setAdminKey, setTokenGetter } from '../api/admin.js'
 import { useCatalog } from '../catalog/CatalogContext.jsx'
 import { BRAND } from '../config/brand.js'
+import { ADMIN_URL, AUTH0, AUTH0_ENABLED } from '../config/auth.js'
 import { errorMessage } from './labels.js'
 import './admin.css'
 
-// Admin area (/admin). Asks for the admin key, loads the lists the forms need (categories,
-// colour palette, sizes) and shows the admin pages. Phase 6 replaces the key with an Auth0 login.
+// Admin area (/admin). Logs the admin in — with Auth0, or with the admin key when Auth0 is not
+// configured (local development) — then loads the lists the forms need and shows the admin pages.
 export default function AdminLayout() {
-  const catalog = useCatalog()
+  return AUTH0_ENABLED ? <Auth0Admin /> : <KeyAdmin />
+}
+
+// ---------- Auth0 ----------
+
+function Auth0Admin() {
+  const navigate = useNavigate()
+  return (
+    <Auth0Provider
+      domain={AUTH0.domain}
+      clientId={AUTH0.clientId}
+      authorizationParams={{ redirect_uri: ADMIN_URL, audience: AUTH0.audience }}
+      // Refresh tokens instead of a hidden iframe: works in browsers that block third-party
+      // cookies (Safari, Brave) and keeps the admin logged in after a page reload.
+      useRefreshTokens
+      cacheLocation="localstorage"
+      onRedirectCallback={(appState) => navigate(appState?.returnTo ?? '/admin', { replace: true })}
+    >
+      <Auth0Gate />
+    </Auth0Provider>
+  )
+}
+
+function Auth0Gate() {
+  const { isLoading, isAuthenticated, error, user, loginWithRedirect, logout, getAccessTokenSilently } =
+    useAuth0()
+  const location = useLocation()
+
+  // API calls take the access token from the SDK (it renews it when it expires).
+  if (isAuthenticated) setTokenGetter(getAccessTokenSilently)
+  useEffect(() => () => setTokenGetter(null), [])
+
+  const signOut = useCallback(() => {
+    setTokenGetter(null)
+    logout({ logoutParams: { returnTo: ADMIN_URL } })
+  }, [logout])
+
+  const signIn = () => loginWithRedirect({ appState: { returnTo: location.pathname } })
+
+  if (isLoading) {
+    return (
+      <div className="admin admin-login">
+        <p className="admin-empty">Učitavanje…</p>
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <LoginCard>
+        <p className="admin-login__text">Prijava administratora preko Auth0.</p>
+        {error && <p className="admin-error">Prijava nije uspela: {error.message}</p>}
+        <button type="button" className="admin-btn admin-btn--primary" onClick={signIn}>
+          Prijava
+        </button>
+      </LoginCard>
+    )
+  }
+
+  return <AdminShell user={user?.email ?? user?.name} onLogout={signOut} onUnauthorized={signIn} />
+}
+
+// ---------- Admin key (local development without Auth0) ----------
+
+function KeyAdmin() {
   const [authed, setAuthed] = useState(() => Boolean(getAdminKey()))
-  const [meta, setMeta] = useState(null)
-  const [error, setError] = useState(null)
 
   const logout = useCallback(() => {
     setAdminKey('')
     setAuthed(false)
-    setMeta(null)
   }, [])
 
-  useEffect(() => {
-    if (!authed) return
-    let active = true
-    admin
-      .meta()
-      .then((data) => active && setMeta(data))
-      .catch((e) => {
-        if (!active) return
-        if (e.status === 401) logout()
-        else setError(e)
-      })
-    return () => {
-      active = false
-    }
-  }, [authed, logout])
-
-  // Changes made here should be visible when going back to the shop.
-  const { reload } = catalog
-  useEffect(() => () => void reload(), [reload])
-
-  if (!authed) return <AdminLogin onLogin={() => setAuthed(true)} />
-
-  return (
-    <div className="admin">
-      <header className="admin-bar">
-        <div className="admin-bar__inner">
-          <Link to="/admin" className="admin-bar__brand">
-            {BRAND.name} <span>admin</span>
-          </Link>
-          <nav className="admin-bar__nav">
-            <NavLink to="/admin" end>Proizvodi</NavLink>
-            <NavLink to="/admin/orders">Porudžbine</NavLink>
-          </nav>
-          <div className="admin-bar__end">
-            <Link to="/">Prodavnica ↗</Link>
-            <button type="button" onClick={logout}>Odjava</button>
-          </div>
-        </div>
-      </header>
-      <main className="admin-main">
-        {meta ? (
-          <Outlet context={{ meta }} />
-        ) : error ? (
-          <div className="admin-empty">
-            <p className="admin-error">{errorMessage(error)}</p>
-            <button type="button" className="admin-btn" onClick={() => window.location.reload()}>
-              Pokušaj ponovo
-            </button>
-          </div>
-        ) : (
-          <p className="admin-empty">Učitavanje…</p>
-        )}
-      </main>
-    </div>
-  )
+  if (!authed) return <KeyLogin onLogin={() => setAuthed(true)} />
+  return <AdminShell onLogout={logout} onUnauthorized={logout} />
 }
 
-function AdminLogin({ onLogin }) {
+function KeyLogin({ onLogin }) {
   const [key, setKey] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -98,27 +108,103 @@ function AdminLogin({ onLogin }) {
   }
 
   return (
+    <LoginCard onSubmit={submit}>
+      <label className="admin-field">
+        <span>Admin ključ</span>
+        <input
+          type="password"
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+          autoComplete="current-password"
+          autoFocus
+          required
+        />
+      </label>
+      {error && <p className="admin-error">{errorMessage(error)}</p>}
+      <button type="submit" className="admin-btn admin-btn--primary" disabled={busy || !key.trim()}>
+        {busy ? 'Provera…' : 'Prijava'}
+      </button>
+    </LoginCard>
+  )
+}
+
+// ---------- Shared ----------
+
+function LoginCard({ onSubmit, children }) {
+  return (
     <div className="admin admin-login">
-      <form className="admin-card admin-login__card" onSubmit={submit}>
+      <form className="admin-card admin-login__card" onSubmit={onSubmit ?? ((e) => e.preventDefault())}>
         <p className="admin-eyebrow">{BRAND.name}</p>
         <h1>Admin panel</h1>
-        <label className="admin-field">
-          <span>Admin ključ</span>
-          <input
-            type="password"
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-            autoComplete="current-password"
-            autoFocus
-            required
-          />
-        </label>
-        {error && <p className="admin-error">{errorMessage(error)}</p>}
-        <button type="submit" className="admin-btn admin-btn--primary" disabled={busy || !key.trim()}>
-          {busy ? 'Provera…' : 'Prijava'}
-        </button>
+        {children}
         <Link to="/" className="admin-login__back">← Nazad u prodavnicu</Link>
       </form>
+    </div>
+  )
+}
+
+function AdminShell({ user, onLogout, onUnauthorized }) {
+  const catalog = useCatalog()
+  const [meta, setMeta] = useState(null)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    admin
+      .meta()
+      .then((data) => active && setMeta(data))
+      .catch((e) => {
+        if (!active) return
+        if (e.status === 401) onUnauthorized()
+        else setError(e)
+      })
+    return () => {
+      active = false
+    }
+  }, [onUnauthorized])
+
+  // Changes made here should be visible when going back to the shop.
+  const { reload } = catalog
+  useEffect(() => () => void reload(), [reload])
+
+  return (
+    <div className="admin">
+      <header className="admin-bar">
+        <div className="admin-bar__inner">
+          <Link to="/admin" className="admin-bar__brand">
+            {BRAND.name} <span>admin</span>
+          </Link>
+          <nav className="admin-bar__nav">
+            <NavLink to="/admin" end>Proizvodi</NavLink>
+            <NavLink to="/admin/orders">Porudžbine</NavLink>
+          </nav>
+          <div className="admin-bar__end">
+            {user && <span className="admin-bar__user">{user}</span>}
+            <Link to="/">Prodavnica ↗</Link>
+            <button type="button" onClick={onLogout}>Odjava</button>
+          </div>
+        </div>
+      </header>
+      <main className="admin-main">
+        {meta ? (
+          <Outlet context={{ meta }} />
+        ) : error ? (
+          <div className="admin-empty">
+            <p className="admin-error">{errorMessage(error)}</p>
+            {error.status === 403 ? (
+              <button type="button" className="admin-btn" onClick={onLogout}>
+                Odjava
+              </button>
+            ) : (
+              <button type="button" className="admin-btn" onClick={() => window.location.reload()}>
+                Pokušaj ponovo
+              </button>
+            )}
+          </div>
+        ) : (
+          <p className="admin-empty">Učitavanje…</p>
+        )}
+      </main>
     </div>
   )
 }

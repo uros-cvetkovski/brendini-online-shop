@@ -1,3 +1,4 @@
 azure-functions
 mssql-python
 azure-storage-blob
+PyJWT[crypto]

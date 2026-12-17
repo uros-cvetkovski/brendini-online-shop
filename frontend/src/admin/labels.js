@@ -28,8 +28,13 @@ export function fieldError(code) {
 export function errorMessage(error) {
   if (!error) return ''
   if (error.status === 0) return 'Nema veze sa serverom. Proveri internet i pokušaj ponovo.'
-  if (error.status === 401) return 'Admin ključ nije ispravan.'
-  if (error.status === 503) return 'Admin API nije uključen (na serveru nije podešen ADMIN_API_KEY).'
+  if (error.status === 401) {
+    return error.data?.error === 'loginRequired'
+      ? 'Sesija je istekla. Prijavi se ponovo.'
+      : 'Prijava nije važeća (pogrešan ključ ili istekao token).'
+  }
+  if (error.status === 403) return 'Ovaj nalog nema admin dozvolu (manage:shop).'
+  if (error.status === 503) return 'Admin API nije uključen (na serveru nije podešen Auth0 ni ADMIN_API_KEY).'
   if (error.status === 404) return 'Ne postoji (možda je obrisano u međuvremenu).'
   if (error.status === 400 && error.data?.fields) {
     return Object.values(error.data.fields).map(fieldError).join(' ')

@@ -8,7 +8,8 @@ sweaters, belts) with an admin panel. Project for the course *Distributed Comput
 - Backend: Azure Functions, Python 3.12 + `mssql-python` (`backend/`)
 - Database: Azure SQL (`database/schema.sql`, `database/seed.sql`)
 - Images: Azure Blob Storage (container `product-images`), uploaded from the admin panel
-- Admin panel: http://localhost:5173/admin — admin key (`ADMIN_API_KEY`) for now, Auth0 later
+- Admin panel: http://localhost:5173/admin — Auth0 login;
+  without Auth0 settings (local development) it asks for the admin key `ADMIN_API_KEY`
 
 ## Running
 

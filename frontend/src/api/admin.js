@@ -1,8 +1,28 @@
 import { API_URL, ApiError, apiFetch } from './client.js'
 
-// Admin API (/api/manage/...). Until Auth0 (phase 6) the admin logs in with the admin key,
-// which is kept for this browser tab only (sessionStorage) and sent in the X-Admin-Key header.
+// Admin API (/api/manage/...). Every request proves who the caller is:
+// - with Auth0: "Authorization: Bearer <access token>" (the token comes from the Auth0 SDK),
+// - without Auth0 (local development): the admin key in the X-Admin-Key header, kept for this
+//   browser tab only (sessionStorage).
 const KEY = 'brendini.adminKey'
+
+let tokenGetter = null
+
+// AdminLayout passes the Auth0 SDK's getAccessTokenSilently here after login (null after logout).
+export function setTokenGetter(getter) {
+  tokenGetter = getter
+}
+
+async function authHeaders() {
+  if (!tokenGetter) return { 'X-Admin-Key': getAdminKey() }
+  let token
+  try {
+    token = await tokenGetter()
+  } catch {
+    throw new ApiError(401, { error: 'loginRequired' }) // session expired -> log in again
+  }
+  return { Authorization: `Bearer ${token}` }
+}
 
 export function getAdminKey() {
   try {
@@ -21,8 +41,8 @@ export function setAdminKey(value) {
   }
 }
 
-function adminFetch(path, { body, ...options } = {}) {
-  const headers = { 'X-Admin-Key': getAdminKey(), ...options.headers }
+async function adminFetch(path, { body, ...options } = {}) {
+  const headers = { ...(await authHeaders()), ...options.headers }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   return apiFetch(`/manage${path}`, {
     ...options,
@@ -43,7 +63,7 @@ export const admin = {
     // 204 No Content has no JSON body
     const response = await fetch(`${API_URL}/manage/products/${id}`, {
       method: 'DELETE',
-      headers: { 'X-Admin-Key': getAdminKey() },
+      headers: await authHeaders(),
     }).catch(() => {
       throw new ApiError(0, { error: 'network' })
     })
@@ -57,10 +77,10 @@ export const admin = {
     adminFetch(`/product-colors/${productColorId}/variants`, { method: 'PUT', body: { variants } }),
 
   // The file is sent as the request body (no form), with its own Content-Type.
-  uploadImage: (productColorId, file) =>
+  uploadImage: async (productColorId, file) =>
     apiFetch(`/manage/product-colors/${productColorId}/images`, {
       method: 'POST',
-      headers: { 'X-Admin-Key': getAdminKey(), 'Content-Type': file.type },
+      headers: { ...(await authHeaders()), 'Content-Type': file.type },
       body: file,
     }),
   deleteImage: (imageId) => adminFetch(`/images/${imageId}`, { method: 'DELETE' }),

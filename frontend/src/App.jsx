@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/layout/Layout.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -7,10 +8,13 @@ import CartPage from './pages/CartPage.jsx'
 import CheckoutPage from './pages/CheckoutPage.jsx'
 import OrderPage from './pages/OrderPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
-import AdminLayout from './admin/AdminLayout.jsx'
-import AdminProductsPage from './admin/AdminProductsPage.jsx'
-import AdminProductPage from './admin/AdminProductPage.jsx'
-import AdminOrdersPage from './admin/AdminOrdersPage.jsx'
+
+// The admin panel (with the Auth0 SDK) is loaded only when /admin is opened,
+// so shoppers never download it.
+const AdminLayout = lazy(() => import('./admin/AdminLayout.jsx'))
+const AdminProductsPage = lazy(() => import('./admin/AdminProductsPage.jsx'))
+const AdminProductPage = lazy(() => import('./admin/AdminProductPage.jsx'))
+const AdminOrdersPage = lazy(() => import('./admin/AdminOrdersPage.jsx'))
 
 export default function App() {
   return (
@@ -27,7 +31,14 @@ export default function App() {
       </Route>
 
       {/* Admin panel: its own layout, without the shop header and footer */}
-      <Route path="admin" element={<AdminLayout />}>
+      <Route
+        path="admin"
+        element={
+          <Suspense fallback={null}>
+            <AdminLayout />
+          </Suspense>
+        }
+      >
         <Route index element={<AdminProductsPage />} />
         <Route path="products/new" element={<AdminProductPage />} />
         <Route path="products/:id" element={<AdminProductPage />} />

@@ -1,7 +1,7 @@
 """Admin API used by the admin panel (/admin on the site). All routes start with /api/manage/.
 
 (Azure Functions reserves routes that start with "admin" for its own host API, hence "manage".)
-Every request must pass shared.auth.admin_error — for now the X-Admin-Key header, later Auth0.
+Every request must pass shared.auth.admin_error — an Auth0 token (or the admin key locally).
 """
 import logging
 from functools import wraps
@@ -53,7 +53,7 @@ def _id(req: func.HttpRequest) -> int:
 @bp.route(route="manage/check", methods=["GET"], auth_level=ANON)
 @admin_endpoint
 def check(req: func.HttpRequest) -> func.HttpResponse:
-    """Used by the admin login: 200 if the key is right, 401 otherwise."""
+    """Used by the admin login: 200 for the admin, 401 / 403 otherwise."""
     return json_response({"ok": True})
 
 
