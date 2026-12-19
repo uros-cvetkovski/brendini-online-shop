@@ -1,0 +1,32 @@
+# Netlify builds and publishes the React site (frontend/) on every push to main.
+# The API, database, images and login stay on Azure / Auth0; the site calls them from the browser.
+# Environment variables (Netlify -> Project configuration -> Environment variables):
+#   VITE_API_URL, VITE_AUTH0_DOMAIN, VITE_AUTH0_CLIENT_ID, VITE_AUTH0_AUDIENCE
+
+[build]
+  base = "frontend"
+  command = "node scripts/check-env.mjs && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# React Router builds page addresses in the browser (/shop, /product/oxford-shirt, /admin).
+# Any address that is not a real file gets index.html, so reloading such a page works.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# File names in /assets contain a content hash, so they can be cached for a year.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
