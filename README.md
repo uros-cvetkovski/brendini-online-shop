@@ -4,6 +4,8 @@ Online menswear store (T-shirts, polos, shirts, trousers, jeans, turtlenecks, qu
 sweaters, belts) with an admin panel. Project for the course *Distributed Computing Services*
 (Distribuirani računarski servisi).
 
+**Live site:** https://brendini.netlify.app (admin panel: https://brendini.netlify.app/admin)
+
 - Frontend: React + Vite (`frontend/`)
 - Backend: Azure Functions, Python 3.12 + `mssql-python` (`backend/`)
 - Database: Azure SQL (`database/schema.sql`, `database/seed.sql`)
