@@ -3,19 +3,12 @@ import { useOutletContext } from 'react-router-dom'
 import { admin } from '../api/admin.js'
 import { getOrder } from '../api/orders.js'
 import { formatPrice } from '../utils/format.js'
-import { STATUS_LABELS, errorMessage } from './labels.js'
-
-const dateFormat = new Intl.DateTimeFormat('sr-Latn-RS', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
+import { useAdminText } from './labels.js'
 
 // /admin/orders — orders from the shop, newest first; the status is changed here.
 export default function AdminOrdersPage() {
   const { meta } = useOutletContext()
+  const { a, errorMessage, formatDate, status: statusLabel } = useAdminText()
   const [status, setStatus] = useState('')
   const [orders, setOrders] = useState(null)
   const [error, setError] = useState(null)
@@ -40,9 +33,7 @@ export default function AdminOrdersPage() {
   async function changeStatus(order, next) {
     if (next === order.status) return
     if (next === 'cancelled') {
-      const ok = window.confirm(
-        `Otkazati porudžbinu ${order.number}? Komadi se vraćaju na lager, a otkazana porudžbina ne može da se vrati.`,
-      )
+      const ok = window.confirm(a('orders.cancelConfirm', { number: order.number }))
       if (!ok) return
     }
     setBusyId(order.id)
@@ -64,34 +55,34 @@ export default function AdminOrdersPage() {
   return (
     <div className="admin-page">
       <div className="admin-page__head">
-        <h1>Porudžbine</h1>
+        <h1>{a('orders.title')}</h1>
       </div>
 
       <div className="admin-toolbar">
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">Svi statusi</option>
+          <option value="">{a('orders.allStatuses')}</option>
           {meta.statuses.map((s) => (
-            <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+            <option key={s} value={s}>{statusLabel(s)}</option>
           ))}
         </select>
-        {orders && <span className="admin-muted">{orders.length} porudžbina</span>}
+        {orders && <span className="admin-muted">{a('orders.count', { count: orders.length })}</span>}
       </div>
 
       {error && <p className="admin-error">{errorMessage(error)}</p>}
-      {!orders && !error && <p className="admin-empty">Učitavanje…</p>}
+      {!orders && !error && <p className="admin-empty">{a('common.loading')}</p>}
 
       {orders && (
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Broj</th>
-                <th>Datum</th>
-                <th>Kupac</th>
-                <th className="num">Komada</th>
-                <th className="num">Ukupno</th>
-                <th>Status</th>
-                <th aria-label="Detalji" />
+                <th>{a('orders.number')}</th>
+                <th>{a('orders.date')}</th>
+                <th>{a('orders.customer')}</th>
+                <th className="num">{a('orders.pieces')}</th>
+                <th className="num">{a('orders.total')}</th>
+                <th>{a('orders.status')}</th>
+                <th aria-label={a('orders.details')} />
               </tr>
             </thead>
             <tbody>
@@ -99,7 +90,7 @@ export default function AdminOrdersPage() {
                 <Fragment key={o.id}>
                   <tr className={o.status === 'cancelled' ? 'is-muted' : ''}>
                     <td className="admin-strong">{o.number}</td>
-                    <td>{dateFormat.format(new Date(o.createdAt))}</td>
+                    <td>{formatDate(o.createdAt)}</td>
                     <td>
                       {o.customer}
                       <div className="admin-muted">{o.city}</div>
@@ -114,7 +105,7 @@ export default function AdminOrdersPage() {
                         onChange={(e) => changeStatus(o, e.target.value)}
                       >
                         {meta.statuses.map((s) => (
-                          <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                          <option key={s} value={s}>{statusLabel(s)}</option>
                         ))}
                       </select>
                     </td>
@@ -124,7 +115,7 @@ export default function AdminOrdersPage() {
                         className="admin-btn admin-btn--small"
                         onClick={() => setOpenId(openId === o.id ? null : o.id)}
                       >
-                        {openId === o.id ? 'Zatvori' : 'Detalji'}
+                        {openId === o.id ? a('orders.close') : a('orders.details')}
                       </button>
                     </td>
                   </tr>
@@ -139,7 +130,7 @@ export default function AdminOrdersPage() {
               ))}
               {!orders.length && (
                 <tr>
-                  <td colSpan="7" className="admin-empty">Nema porudžbina.</td>
+                  <td colSpan="7" className="admin-empty">{a('orders.empty')}</td>
                 </tr>
               )}
             </tbody>
@@ -152,6 +143,7 @@ export default function AdminOrdersPage() {
 
 // Details come from the same endpoint the customer's confirmation page uses.
 function OrderDetails({ publicId }) {
+  const { a, pick, errorMessage } = useAdminText()
   const [order, setOrder] = useState(null)
   const [error, setError] = useState(null)
 
@@ -166,7 +158,7 @@ function OrderDetails({ publicId }) {
   }, [publicId])
 
   if (error) return <p className="admin-error">{errorMessage(error)}</p>
-  if (!order) return <p className="admin-muted">Učitavanje…</p>
+  if (!order) return <p className="admin-muted">{a('common.loading')}</p>
 
   const c = order.customer
   return (
@@ -178,7 +170,7 @@ function OrderDetails({ publicId }) {
               {item.image && <img src={item.image} alt="" onError={(e) => e.currentTarget.remove()} />}
             </div>
             <span>
-              {item.name_sr} · {item.color_sr} · {item.size}
+              {pick(item, 'name')} · {pick(item, 'color')} · {item.size}
             </span>
             <span className="num">
               {item.qty} × {formatPrice(item.unitPrice)}
@@ -194,11 +186,11 @@ function OrderDetails({ publicId }) {
           <br />
           {c.phone} · <a href={`mailto:${c.email}`}>{c.email}</a>
         </p>
-        {c.note && <p className="admin-muted">Napomena: {c.note}</p>}
+        {c.note && <p className="admin-muted">{a('orders.note', { note: c.note })}</p>}
         <p className="admin-muted">
-          Međuzbir {formatPrice(order.subtotal)} · dostava {formatPrice(order.shipping)} · plaćanje pouzećem
+          {a('orders.summary', { subtotal: formatPrice(order.subtotal), shipping: formatPrice(order.shipping) })}
         </p>
-        <a href={`/order/${order.id}`} target="_blank" rel="noreferrer">Strana potvrde kupca ↗</a>
+        <a href={`/order/${order.id}`} target="_blank" rel="noreferrer">{a('orders.confirmationPage')}</a>
       </div>
     </div>
   )

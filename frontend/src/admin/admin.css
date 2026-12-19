@@ -686,3 +686,30 @@ a.admin-strong:hover {
     flex-wrap: wrap;
   }
 }
+
+/* SR / EN switch (the shop's LanguageToggle) */
+.admin-login__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-bar__end .admin-lang button,
+.admin-bar__end .admin-lang button:hover,
+.admin-bar__end .admin-lang button.is-active {
+  color: var(--on-dark);
+}
+
+.admin-bar__end .admin-lang button {
+  opacity: 0.55;
+}
+
+.admin-bar__end .admin-lang button:hover,
+.admin-bar__end .admin-lang button.is-active {
+  opacity: 1;
+}
+
+.admin-bar__end .admin-lang .lang-toggle__sep {
+  color: rgb(255 255 255 / 0.35);
+}

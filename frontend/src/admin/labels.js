@@ -1,45 +1,59 @@
-// The admin panel is an internal tool, so it is in Serbian only.
+import { useMemo } from 'react'
+import { useI18n } from '../i18n/I18nContext.jsx'
+import { ADMIN_TEXTS } from './texts.js'
 
-export const STATUS_LABELS = {
-  new: 'Nova',
-  confirmed: 'Potvrđena',
-  shipped: 'Poslata',
-  delivered: 'Isporučena',
-  cancelled: 'Otkazana',
-}
+// Admin texts in the language chosen with the shop's SR / EN switch.
+//   a('products.title'), a('orders.count', { count: 3 })
+//   status('shipped'), fieldError('slug'), errorMessage(apiError), formatDate(isoString)
+//   pick(product, 'name') -> name_sr or name_en (from the shop's i18n)
+export function useAdminText() {
+  const { lang, pick } = useI18n()
 
-const FIELD_ERRORS = {
-  required: 'Obavezno polje.',
-  tooLong: 'Predugačko.',
-  slug: 'Samo mala slova, brojevi i crtice (npr. oxford-shirt).',
-  taken: 'Već postoji.',
-  price: 'Unesi ceo broj veći od 0.',
-  type: 'Dozvoljeni su samo JPG, PNG i WebP.',
-  size: 'Slika je veća od 5 MB.',
-  cancelled: 'Otkazana porudžbina ne može da se vrati.',
-  invalid: 'Neispravna vrednost.',
-}
+  return useMemo(() => {
+    const dict = ADMIN_TEXTS[lang] ?? ADMIN_TEXTS.sr
 
-export function fieldError(code) {
-  return FIELD_ERRORS[code] ?? FIELD_ERRORS.invalid
-}
+    const a = (key, vars) => {
+      const text = key.split('.').reduce((node, part) => node?.[part], dict) ?? key
+      if (!vars) return text
+      return text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`))
+    }
 
-// Turns an ApiError into one readable sentence.
-export function errorMessage(error) {
-  if (!error) return ''
-  if (error.status === 0) return 'Nema veze sa serverom. Proveri internet i pokušaj ponovo.'
-  if (error.status === 401) {
-    return error.data?.error === 'loginRequired'
-      ? 'Sesija je istekla. Prijavi se ponovo.'
-      : 'Prijava nije važeća (pogrešan ključ ili istekao token).'
-  }
-  if (error.status === 403) return 'Ovaj nalog nema admin dozvolu (manage:shop).'
-  if (error.status === 503) return 'Admin API nije uključen (na serveru nije podešen Auth0 ni ADMIN_API_KEY).'
-  if (error.status === 404) return 'Ne postoji (možda je obrisano u međuvremenu).'
-  if (error.status === 400 && error.data?.fields) {
-    return Object.values(error.data.fields).map(fieldError).join(' ')
-  }
-  return 'Greška na serveru. Pokušaj ponovo (ako se baza budila, posle 30 s radi).'
+    const fieldError = (code) => dict.fieldErrors[code] ?? dict.fieldErrors.invalid
+
+    // Turns an ApiError into one readable sentence.
+    const errorMessage = (error) => {
+      if (!error) return ''
+      if (error.status === 0) return dict.errors.network
+      if (error.status === 401) {
+        return error.data?.error === 'loginRequired' ? dict.errors.loginRequired : dict.errors.invalidLogin
+      }
+      if (error.status === 403) return dict.errors.forbidden
+      if (error.status === 503) return dict.errors.disabled
+      if (error.status === 404) return dict.errors.notFound
+      if (error.status === 400 && error.data?.fields) {
+        return Object.values(error.data.fields).map(fieldError).join(' ')
+      }
+      return dict.errors.server
+    }
+
+    const dateFormat = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'sr-Latn-RS', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+
+    return {
+      a,
+      lang,
+      pick,
+      fieldError,
+      errorMessage,
+      status: (code) => dict.status[code] ?? code,
+      formatDate: (value) => dateFormat.format(new Date(value)),
+    }
+  }, [lang, pick])
 }
 
 // "Oxford Shirt" -> "oxford-shirt"

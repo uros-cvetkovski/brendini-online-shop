@@ -40,7 +40,7 @@ export default function App() {
         }
       >
         <Route index element={<AdminProductsPage />} />
-        <Route path="products/new" element={<AdminProductPage />} />
+        <Route path="products/new" element={<AdminProductPage key="new" />} />
         <Route path="products/:id" element={<AdminProductPage />} />
         <Route path="orders" element={<AdminOrdersPage />} />
       </Route>

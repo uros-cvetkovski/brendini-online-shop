@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { admin } from '../api/admin.js'
 import { formatPrice } from '../utils/format.js'
-import { errorMessage } from './labels.js'
+import { useAdminText } from './labels.js'
 
 // /admin — all products (also hidden ones), with a quick "show / hide in the shop" switch.
 export default function AdminProductsPage() {
   const { meta } = useOutletContext()
+  const { a, pick, errorMessage } = useAdminText()
   const [products, setProducts] = useState(null)
   const [error, setError] = useState(null)
   const [category, setCategory] = useState('')
@@ -46,47 +47,47 @@ export default function AdminProductsPage() {
     }
   }
 
-  const categoryName = (id) => meta.categories.find((c) => c.id === id)?.name_sr ?? ''
+  const categoryName = (id) => pick(meta.categories.find((c) => c.id === id), 'name')
 
   return (
     <div className="admin-page">
       <div className="admin-page__head">
-        <h1>Proizvodi</h1>
-        <Link to="/admin/products/new" className="admin-btn admin-btn--primary">+ Novi proizvod</Link>
+        <h1>{a('products.title')}</h1>
+        <Link to="/admin/products/new" className="admin-btn admin-btn--primary">{a('products.new')}</Link>
       </div>
 
       <div className="admin-toolbar">
         <input
           type="search"
-          placeholder="Pretraga po nazivu…"
+          placeholder={a('products.search')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <select value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="">Sve kategorije</option>
+          <option value="">{a('products.allCategories')}</option>
           {meta.categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name_sr}</option>
+            <option key={c.id} value={c.id}>{pick(c, 'name')}</option>
           ))}
         </select>
-        {products && <span className="admin-muted">{shown.length} od {products.length}</span>}
+        {products && <span className="admin-muted">{a('products.count', { shown: shown.length, total: products.length })}</span>}
       </div>
 
       {error && <p className="admin-error">{errorMessage(error)}</p>}
-      {!products && !error && <p className="admin-empty">Učitavanje…</p>}
+      {!products && !error && <p className="admin-empty">{a('common.loading')}</p>}
 
       {products && (
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
               <tr>
-                <th aria-label="Slika" />
-                <th>Naziv</th>
-                <th>Kategorija</th>
-                <th className="num">Cena</th>
-                <th>Boje</th>
-                <th className="num">Lager</th>
-                <th>U prodavnici</th>
-                <th aria-label="Akcije" />
+                <th aria-label={a('products.image')} />
+                <th>{a('products.name')}</th>
+                <th>{a('products.category')}</th>
+                <th className="num">{a('products.price')}</th>
+                <th>{a('products.colors')}</th>
+                <th className="num">{a('products.stock')}</th>
+                <th>{a('products.inShop')}</th>
+                <th aria-label={a('products.actions')} />
               </tr>
             </thead>
             <tbody>
@@ -99,12 +100,12 @@ export default function AdminProductsPage() {
                       <div className="admin-thumb">{image && <img src={image} alt="" loading="lazy" />}</div>
                     </td>
                     <td>
-                      <Link to={`/admin/products/${p.id}`} className="admin-strong">{p.name_sr}</Link>
+                      <Link to={`/admin/products/${p.id}`} className="admin-strong">{pick(p, 'name')}</Link>
                       <div className="admin-muted">{p.slug}</div>
                       <div className="admin-tags">
-                        {p.featured && <span className="admin-tag">Izdvojen</span>}
-                        {p.isNew && <span className="admin-tag">Novo</span>}
-                        {!p.colors.length && <span className="admin-tag admin-tag--warn">Nema boja</span>}
+                        {p.featured && <span className="admin-tag">{a('products.featured')}</span>}
+                        {p.isNew && <span className="admin-tag">{a('products.isNew')}</span>}
+                        {!p.colors.length && <span className="admin-tag admin-tag--warn">{a('products.noColors')}</span>}
                       </div>
                     </td>
                     <td>{categoryName(p.categoryId)}</td>
@@ -112,7 +113,7 @@ export default function AdminProductsPage() {
                     <td>
                       <div className="admin-swatches">
                         {p.colors.map((c) => (
-                          <span key={c.id} className="admin-swatch" style={{ background: c.hex }} title={c.name_sr} />
+                          <span key={c.id} className="admin-swatch" style={{ background: c.hex }} title={pick(c, 'name')} />
                         ))}
                       </div>
                     </td>
@@ -125,18 +126,18 @@ export default function AdminProductsPage() {
                           disabled={busyId === p.id}
                           onChange={() => toggleActive(p)}
                         />
-                        <span>{p.active ? 'Prikazan' : 'Sakriven'}</span>
+                        <span>{p.active ? a('products.visible') : a('products.hidden')}</span>
                       </label>
                     </td>
                     <td className="end">
-                      <Link to={`/admin/products/${p.id}`} className="admin-btn admin-btn--small">Izmeni</Link>
+                      <Link to={`/admin/products/${p.id}`} className="admin-btn admin-btn--small">{a('products.edit')}</Link>
                     </td>
                   </tr>
                 )
               })}
               {!shown.length && (
                 <tr>
-                  <td colSpan="8" className="admin-empty">Nema proizvoda za ovaj filter.</td>
+                  <td colSpan="8" className="admin-empty">{a('products.empty')}</td>
                 </tr>
               )}
             </tbody>

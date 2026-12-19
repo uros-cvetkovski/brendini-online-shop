@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { admin } from '../api/admin.js'
-import { errorMessage, fieldError, slugify } from './labels.js'
+import { slugify, useAdminText } from './labels.js'
 
 const EMPTY = {
   name_sr: '',
@@ -39,6 +39,7 @@ export default function AdminProductPage() {
   const isNew = id === undefined
   const navigate = useNavigate()
   const { meta } = useOutletContext()
+  const { a, pick, errorMessage } = useAdminText()
 
   const [product, setProduct] = useState(null)
   const [loadError, setLoadError] = useState(null)
@@ -59,20 +60,20 @@ export default function AdminProductPage() {
     return (
       <div className="admin-page">
         <p className="admin-error">{errorMessage(loadError)}</p>
-        <Link to="/admin" className="admin-btn">← Proizvodi</Link>
+        <Link to="/admin" className="admin-btn">{a('product.back')}</Link>
       </div>
     )
   }
-  if (!isNew && !product) return <p className="admin-empty">Učitavanje…</p>
+  if (!isNew && !product) return <p className="admin-empty">{a('common.loading')}</p>
 
   return (
     <div className="admin-page">
-      <Link to="/admin" className="admin-back">← Proizvodi</Link>
+      <Link to="/admin" className="admin-back">{a('product.back')}</Link>
       <div className="admin-page__head">
-        <h1>{isNew ? 'Novi proizvod' : product.name_sr}</h1>
+        <h1>{isNew ? a('product.newTitle') : pick(product, 'name')}</h1>
         {!isNew && product.active && (
           <a className="admin-btn" href={`/product/${product.slug}`} target="_blank" rel="noreferrer">
-            Vidi u prodavnici ↗
+            {a('product.viewInShop')}
           </a>
         )}
       </div>
@@ -88,7 +89,7 @@ export default function AdminProductPage() {
       />
 
       {isNew ? (
-        <p className="admin-muted admin-note">Boje, slike i lager dodaješ posle prvog čuvanja.</p>
+        <p className="admin-muted admin-note">{a('product.afterFirstSave')}</p>
       ) : (
         <>
           <Colors product={product} meta={meta} onChange={setProduct} />
@@ -107,6 +108,7 @@ function DetailsForm({ product, meta, onSaved }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [saved, setSaved] = useState(false)
+  const { a, pick, errorMessage, fieldError } = useAdminText()
 
   const fields = error?.status === 400 ? error.data?.fields ?? {} : {}
 
@@ -163,37 +165,37 @@ function DetailsForm({ product, meta, onSaved }) {
 
   return (
     <form className="admin-card" onSubmit={submit}>
-      <h2>Osnovni podaci</h2>
+      <h2>{a('product.details')}</h2>
       <div className="admin-grid">
-        {input('name_sr', 'Naziv (SR)', { required: true })}
-        {input('name_en', 'Naziv (EN)', { required: true })}
-        {input('slug', 'Slug (adresa: /product/…)', { required: true })}
+        {input('name_sr', a('product.nameSr'), { required: true })}
+        {input('name_en', a('product.nameEn'), { required: true })}
+        {input('slug', a('product.slug'), { required: true })}
         <label className="admin-field">
-          <span>Kategorija</span>
+          <span>{a('product.category')}</span>
           <select value={form.categoryId} onChange={(e) => set('categoryId', e.target.value)} required>
-            <option value="">— izaberi —</option>
+            <option value="">{a('product.choose')}</option>
             {meta.categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name_sr}</option>
+              <option key={c.id} value={c.id}>{pick(c, 'name')}</option>
             ))}
           </select>
           {fields.categoryId && <em className="admin-field__error">{fieldError(fields.categoryId)}</em>}
         </label>
-        {input('price_rsd', 'Cena (RSD)', { type: 'number', min: 1, required: true, inputMode: 'numeric' })}
+        {input('price_rsd', a('product.price'), { type: 'number', min: 1, required: true, inputMode: 'numeric' })}
         <div className="admin-field admin-checks">
-          <span>Prikaz</span>
-          <label><input type="checkbox" checked={form.active} onChange={(e) => set('active', e.target.checked)} /> U prodavnici</label>
-          <label><input type="checkbox" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} /> Izdvojen na početnoj</label>
-          <label><input type="checkbox" checked={form.isNew} onChange={(e) => set('isNew', e.target.checked)} /> Novo</label>
+          <span>{a('product.display')}</span>
+          <label><input type="checkbox" checked={form.active} onChange={(e) => set('active', e.target.checked)} /> {a('product.active')}</label>
+          <label><input type="checkbox" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} /> {a('product.featured')}</label>
+          <label><input type="checkbox" checked={form.isNew} onChange={(e) => set('isNew', e.target.checked)} /> {a('product.isNew')}</label>
         </div>
-        {input('description_sr', 'Opis (SR)', { textarea: true, wide: true })}
-        {input('description_en', 'Opis (EN)', { textarea: true, wide: true })}
+        {input('description_sr', a('product.descriptionSr'), { textarea: true, wide: true })}
+        {input('description_en', a('product.descriptionEn'), { textarea: true, wide: true })}
       </div>
       {error && error.status !== 400 && <p className="admin-error">{errorMessage(error)}</p>}
       <div className="admin-actions">
         <button type="submit" className="admin-btn admin-btn--primary" disabled={busy}>
-          {busy ? 'Čuvanje…' : product ? 'Sačuvaj izmene' : 'Napravi proizvod'}
+          {busy ? a('common.saving') : product ? a('product.saveChanges') : a('product.create')}
         </button>
-        {saved && <span className="admin-ok">Sačuvano ✓</span>}
+        {saved && <span className="admin-ok">{a('common.saved')}</span>}
       </div>
     </form>
   )
@@ -205,6 +207,7 @@ function Colors({ product, meta, onChange }) {
   const [colorId, setColorId] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const { a, pick, errorMessage } = useAdminText()
 
   const used = new Set(product.colors.map((c) => c.colorId))
   const available = meta.colors.filter((c) => !used.has(c.id))
@@ -225,26 +228,23 @@ function Colors({ product, meta, onChange }) {
 
   return (
     <section className="admin-card">
-      <h2>Boje, slike i lager</h2>
-      <p className="admin-muted">
-        Svaka boja ima svoje slike (čuvaju se u Azure Blob Storage) i svoj lager po veličini. Prva slika je
-        glavna. U prodavnici se vide samo boje koje proizvod ima.
-      </p>
+      <h2>{a('colors.title')}</h2>
+      <p className="admin-muted">{a('colors.help')}</p>
 
       {product.colors.map((color) => (
         <ColorCard key={color.id} color={color} sizes={sizes} onChange={onChange} />
       ))}
-      {!product.colors.length && <p className="admin-empty">Proizvod još nema boja — neće se videti u prodavnici.</p>}
+      {!product.colors.length && <p className="admin-empty">{a('colors.none')}</p>}
 
       <div className="admin-add-color">
         <select value={colorId} onChange={(e) => setColorId(e.target.value)}>
-          <option value="">— dodaj boju —</option>
+          <option value="">{a('colors.choose')}</option>
           {available.map((c) => (
-            <option key={c.id} value={c.id}>{c.name_sr}</option>
+            <option key={c.id} value={c.id}>{pick(c, 'name')}</option>
           ))}
         </select>
         <button type="button" className="admin-btn" disabled={!colorId || busy} onClick={add}>
-          {busy ? 'Dodavanje…' : 'Dodaj boju'}
+          {busy ? a('colors.adding') : a('colors.add')}
         </button>
       </div>
       {error && <p className="admin-error">{errorMessage(error)}</p>}
@@ -264,6 +264,7 @@ function ColorCard({ color, sizes, onChange }) {
   const [progress, setProgress] = useState('')
   const [error, setError] = useState(null)
   const [savedStock, setSavedStock] = useState(false)
+  const { a, pick, errorMessage } = useAdminText()
 
   useEffect(() => {
     setRows(stockDraft(color, sizes))
@@ -312,9 +313,7 @@ function ColorCard({ color, sizes, onChange }) {
   }
 
   function remove() {
-    const ok = window.confirm(
-      `Ukloniti boju „${color.name_sr}“? Brišu se i njene slike (iz Blob Storage-a) i lager.`,
-    )
+    const ok = window.confirm(a('colors.removeConfirm', { name: pick(color, 'name') }))
     if (ok) run('remove', () => admin.removeColor(color.id))
   }
 
@@ -324,30 +323,30 @@ function ColorCard({ color, sizes, onChange }) {
         <span className="admin-swatch admin-swatch--big" style={{ background: color.hex }} />
         <h3>{color.name_sr} <span className="admin-muted">/ {color.name_en}</span></h3>
         <button type="button" className="admin-btn admin-btn--small admin-btn--danger" onClick={remove} disabled={Boolean(busy)}>
-          Ukloni boju
+          {a('colors.remove')}
         </button>
       </div>
 
       <div className="admin-color__body">
         <div>
-          <h4>Slike</h4>
+          <h4>{a('colors.photos')}</h4>
           <div className="admin-images">
             {color.images.map((image, i) => (
               <figure key={image.id} className="admin-image">
                 <img src={image.url} alt="" loading="lazy" />
-                {i === 0 && <span className="admin-image__badge">Glavna</span>}
+                {i === 0 && <span className="admin-image__badge">{a('colors.main')}</span>}
                 <figcaption>
                   {i > 0 && (
                     <button type="button" disabled={Boolean(busy)} onClick={() => run('image', () => admin.makeImageFirst(image.id))}>
-                      Postavi kao glavnu
+                      {a('colors.makeMain')}
                     </button>
                   )}
                   <button
                     type="button"
                     disabled={Boolean(busy)}
-                    onClick={() => window.confirm('Obrisati sliku?') && run('image', () => admin.deleteImage(image.id))}
+                    onClick={() => window.confirm(a('colors.deletePhotoConfirm')) && run('image', () => admin.deleteImage(image.id))}
                   >
-                    Obriši
+                    {a('colors.delete')}
                   </button>
                 </figcaption>
               </figure>
@@ -360,20 +359,20 @@ function ColorCard({ color, sizes, onChange }) {
                 onChange={upload}
                 disabled={Boolean(busy)}
               />
-              <span>{busy === 'upload' ? `Otpremanje ${progress}…` : '+ Dodaj slike'}</span>
-              <small>JPG, PNG, WebP · do 5 MB</small>
+              <span>{busy === 'upload' ? a('colors.uploading', { progress }) : a('colors.addPhotos')}</span>
+              <small>{a('colors.photoHint')}</small>
             </label>
           </div>
         </div>
 
         <div>
-          <h4>Lager po veličini</h4>
+          <h4>{a('colors.stock')}</h4>
           <table className="admin-stock">
             <thead>
               <tr>
-                <th>Veličina</th>
-                <th>U ponudi</th>
-                <th className="num">Komada</th>
+                <th>{a('colors.size')}</th>
+                <th>{a('colors.offered')}</th>
+                <th className="num">{a('colors.pieces')}</th>
               </tr>
             </thead>
             <tbody>
@@ -399,9 +398,9 @@ function ColorCard({ color, sizes, onChange }) {
           </table>
           <div className="admin-actions">
             <button type="button" className="admin-btn" disabled={Boolean(busy)} onClick={saveStock}>
-              {busy === 'stock' ? 'Čuvanje…' : 'Sačuvaj lager'}
+              {busy === 'stock' ? a('common.saving') : a('colors.saveStock')}
             </button>
-            {savedStock && <span className="admin-ok">Sačuvano ✓</span>}
+            {savedStock && <span className="admin-ok">{a('common.saved')}</span>}
           </div>
         </div>
       </div>
@@ -415,12 +414,10 @@ function ColorCard({ color, sizes, onChange }) {
 function DangerZone({ product, onDeleted }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const { a, pick, errorMessage } = useAdminText()
 
   async function remove() {
-    const ok = window.confirm(
-      `Trajno obrisati „${product.name_sr}“ sa svim bojama, slikama i lagerom? Ovo ne može da se vrati.\n\n` +
-        'Ako želiš samo da ga skloniš iz prodavnice, isključi „U prodavnici“.',
-    )
+    const ok = window.confirm(a('danger.confirm', { name: pick(product, 'name') }))
     if (!ok) return
     setBusy(true)
     setError(null)
@@ -435,10 +432,10 @@ function DangerZone({ product, onDeleted }) {
 
   return (
     <section className="admin-card admin-card--danger">
-      <h2>Brisanje</h2>
-      <p className="admin-muted">Stare porudžbine ostaju netaknute (čuvaju kopiju naziva i cene).</p>
+      <h2>{a('danger.title')}</h2>
+      <p className="admin-muted">{a('danger.note')}</p>
       <button type="button" className="admin-btn admin-btn--danger" onClick={remove} disabled={busy}>
-        {busy ? 'Brisanje…' : 'Obriši proizvod'}
+        {busy ? a('danger.deleting') : a('danger.delete')}
       </button>
       {error && <p className="admin-error">{errorMessage(error)}</p>}
     </section>

@@ -5,7 +5,8 @@ import { admin, getAdminKey, setAdminKey, setTokenGetter } from '../api/admin.js
 import { useCatalog } from '../catalog/CatalogContext.jsx'
 import { BRAND } from '../config/brand.js'
 import { ADMIN_URL, AUTH0, AUTH0_ENABLED } from '../config/auth.js'
-import { errorMessage } from './labels.js'
+import LanguageToggle from '../components/layout/LanguageToggle.jsx'
+import { useAdminText } from './labels.js'
 import './admin.css'
 
 // Admin area (/admin). Logs the admin in — with Auth0, or with the admin key when Auth0 is not
@@ -38,6 +39,7 @@ function Auth0Gate() {
   const { isLoading, isAuthenticated, error, user, loginWithRedirect, logout, getAccessTokenSilently } =
     useAuth0()
   const location = useLocation()
+  const { a } = useAdminText()
 
   // API calls take the access token from the SDK (it renews it when it expires). Set during render,
   // before any admin page sends a request; cleared only on logout (an effect cleanup would also run
@@ -57,7 +59,7 @@ function Auth0Gate() {
   if (isLoading) {
     return (
       <div className="admin admin-login">
-        <p className="admin-empty">Učitavanje…</p>
+        <p className="admin-empty">{a('common.loading')}</p>
       </div>
     )
   }
@@ -65,10 +67,10 @@ function Auth0Gate() {
   if (!isAuthenticated) {
     return (
       <LoginCard>
-        <p className="admin-login__text">Prijava administratora preko Auth0.</p>
-        {error && <p className="admin-error">Prijava nije uspela: {error.message}</p>}
+        <p className="admin-login__text">{a('login.auth0')}</p>
+        {error && <p className="admin-error">{a('login.failed', { message: error.message })}</p>}
         <button type="button" className="admin-btn admin-btn--primary" onClick={signIn}>
-          Prijava
+          {a('login.signIn')}
         </button>
       </LoginCard>
     )
@@ -97,6 +99,7 @@ function KeyLogin({ onLogin }) {
   const [key, setKey] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const { a, errorMessage } = useAdminText()
 
   async function submit(event) {
     event.preventDefault()
@@ -116,7 +119,7 @@ function KeyLogin({ onLogin }) {
   return (
     <LoginCard onSubmit={submit}>
       <label className="admin-field">
-        <span>Admin ključ</span>
+        <span>{a('login.key')}</span>
         <input
           type="password"
           value={key}
@@ -128,7 +131,7 @@ function KeyLogin({ onLogin }) {
       </label>
       {error && <p className="admin-error">{errorMessage(error)}</p>}
       <button type="submit" className="admin-btn admin-btn--primary" disabled={busy || !key.trim()}>
-        {busy ? 'Provera…' : 'Prijava'}
+        {busy ? a('login.checking') : a('login.signIn')}
       </button>
     </LoginCard>
   )
@@ -137,13 +140,17 @@ function KeyLogin({ onLogin }) {
 // ---------- Shared ----------
 
 function LoginCard({ onSubmit, children }) {
+  const { a } = useAdminText()
   return (
     <div className="admin admin-login">
       <form className="admin-card admin-login__card" onSubmit={onSubmit ?? ((e) => e.preventDefault())}>
-        <p className="admin-eyebrow">{BRAND.name}</p>
-        <h1>Admin panel</h1>
+        <div className="admin-login__top">
+          <p className="admin-eyebrow">{BRAND.name}</p>
+          <LanguageToggle className="admin-lang" />
+        </div>
+        <h1>{a('login.title')}</h1>
         {children}
-        <Link to="/" className="admin-login__back">← Nazad u prodavnicu</Link>
+        <Link to="/" className="admin-login__back">{a('login.back')}</Link>
       </form>
     </div>
   )
@@ -151,6 +158,7 @@ function LoginCard({ onSubmit, children }) {
 
 function AdminShell({ user, onLogout, onUnauthorized, onSignIn }) {
   const catalog = useCatalog()
+  const { a, errorMessage } = useAdminText()
   const [meta, setMeta] = useState(null)
   const [error, setError] = useState(null)
 
@@ -181,13 +189,14 @@ function AdminShell({ user, onLogout, onUnauthorized, onSignIn }) {
             {BRAND.name} <span>admin</span>
           </Link>
           <nav className="admin-bar__nav">
-            <NavLink to="/admin" end>Proizvodi</NavLink>
-            <NavLink to="/admin/orders">Porudžbine</NavLink>
+            <NavLink to="/admin" end>{a('nav.products')}</NavLink>
+            <NavLink to="/admin/orders">{a('nav.orders')}</NavLink>
           </nav>
           <div className="admin-bar__end">
             {user && <span className="admin-bar__user">{user}</span>}
-            <Link to="/">Prodavnica ↗</Link>
-            <button type="button" onClick={onLogout}>Odjava</button>
+            <LanguageToggle className="admin-lang" />
+            <Link to="/">{a('nav.shop')}</Link>
+            <button type="button" onClick={onLogout}>{a('common.logout')}</button>
           </div>
         </div>
       </header>
@@ -199,20 +208,20 @@ function AdminShell({ user, onLogout, onUnauthorized, onSignIn }) {
             <p className="admin-error">{errorMessage(error)}</p>
             {error.status === 403 ? (
               <button type="button" className="admin-btn" onClick={onLogout}>
-                Odjava
+                {a('common.logout')}
               </button>
             ) : error.status === 401 && onSignIn ? (
               <button type="button" className="admin-btn admin-btn--primary" onClick={onSignIn}>
-                Prijavi se ponovo
+                {a('login.signInAgain')}
               </button>
             ) : (
               <button type="button" className="admin-btn" onClick={() => window.location.reload()}>
-                Pokušaj ponovo
+                {a('common.retry')}
               </button>
             )}
           </div>
         ) : (
-          <p className="admin-empty">Učitavanje…</p>
+          <p className="admin-empty">{a('common.loading')}</p>
         )}
       </main>
     </div>
